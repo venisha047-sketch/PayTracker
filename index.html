@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PayTrack Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#c1c8c3",
+                        "secondary-fixed": "#d2e8db",
+                        "on-surface": "#1a1c1b",
+                        "surface-bright": "#f9f9f7",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed": "#ffddbb",
+                        "surface-container-highest": "#e2e3e0",
+                        "outline": "#727974",
+                        "on-secondary-fixed": "#0d1f17",
+                        "on-secondary-fixed-variant": "#384b41",
+                        "surface-variant": "#e2e3e0",
+                        "primary": "#163428",
+                        "on-tertiary-fixed-variant": "#5a4229",
+                        "surface-container": "#eeeeec",
+                        "inverse-on-surface": "#f1f1ef",
+                        "secondary": "#506358",
+                        "on-tertiary-fixed": "#291803",
+                        "primary-container": "#2d4b3e",
+                        "on-tertiary-container": "#cead8d",
+                        "on-background": "#1a1c1b",
+                        "on-primary-fixed-variant": "#2f4d40",
+                        "surface-container-lowest": "#ffffff",
+                        "error": "#ba1a1a",
+                        "secondary-container": "#d2e8db",
+                        "on-secondary-container": "#55695e",
+                        "inverse-surface": "#2f3130",
+                        "tertiary": "#402b13",
+                        "secondary-fixed-dim": "#b7cbbf",
+                        "surface": "#f9f9f7",
+                        "error-container": "#ffdad6",
+                        "surface-dim": "#dadad8",
+                        "on-error-container": "#93000a",
+                        "on-primary-fixed": "#012116",
+                        "primary-fixed": "#c8ead8",
+                        "inverse-primary": "#adcebd",
+                        "surface-container-high": "#e8e8e6",
+                        "surface-tint": "#466557",
+                        "on-secondary": "#ffffff",
+                        "on-primary-container": "#99baa9",
+                        "surface-container-low": "#f4f4f1",
+                        "on-surface-variant": "#424844",
+                        "primary-fixed-dim": "#adcebd",
+                        "tertiary-fixed-dim": "#e3c19f",
+                        "on-primary": "#ffffff",
+                        "tertiary-container": "#584127",
+                        "background": "#f9f9f7"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Newsreader", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        .serif-italic { font-family: 'Newsreader', serif; font-style: italic; }
+        .glass-nav {
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+        /* Hide scrollbar but keep functionality */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Modal styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #163428;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 200;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Nav active state transitions */
+        .nav-link { transition: all 0.2s; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen flex">
+
+<!-- ===================== SIDEBAR (Desktop) ===================== -->
+<aside class="hidden md:flex flex-col h-screen w-72 sticky left-0 overflow-y-auto bg-surface-container-low py-10 z-40">
+    <div class="px-8">
+        <h1 class="font-headline text-3xl italic text-primary mb-8">The Ledger</h1>
+        <div class="flex items-center gap-3 p-3 mb-10 rounded-2xl bg-surface-container-lowest shadow-sm">
+            <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-sm">FP</div>
+            <div>
+                <p class="text-sm font-bold text-on-surface">Freelancer Profile</p>
+                <p class="text-[10px] text-on-surface-variant tracking-widest uppercase">Freelance Atelier</p>
+            </div>
+        </div>
+    </div>
+    <nav class="flex flex-col flex-1" id="desktop-nav">
+        <a class="nav-link flex items-center gap-3 text-primary font-bold border-l-2 border-primary bg-surface-container-lowest/50 py-3 px-8 transition-all duration-300 translate-x-1" href="#" data-page="dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-sm tracking-wide">Dashboard</span>
+        </a>
+        <a class="nav-link flex items-center gap-3 text-on-surface/50 py-3 px-8 hover:text-primary transition-all duration-300" href="#" data-page="clients">
+            <span class="material-symbols-outlined">group</span>
+            <span class="text-sm tracking-wide">Clients</span>
+        </a>
+        <a class="nav-link flex items-center gap-3 text-on-surface/50 py-3 px-8 hover:text-primary transition-all duration-300" href="#" data-page="summary">
+            <span class="material-symbols-outlined">account_balance_wallet</span>
+            <span class="text-sm tracking-wide">Summary</span>
+        </a>
+        <a class="nav-link flex items-center gap-3 text-on-surface/50 py-3 px-8 hover:text-primary transition-all duration-300" href="#" data-page="settings">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-sm tracking-wide">Settings</span>
+        </a>
+    </nav>
+    <div class="px-8 mt-auto">
+        <button id="log-payment-btn-desktop" class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary py-3 px-6 rounded-2xl font-medium text-sm flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-sm">add</span>
+            Log Payment
+        </button>
+    </div>
+</aside>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<main class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-50 glass-nav bg-surface/70 w-full flex justify-between items-center px-6 md:px-12 py-4">
+        <div class="flex flex-col">
+            <span class="font-headline italic text-2xl text-primary tracking-tight md:hidden">PayTrack</span>
+            <h2 class="hidden md:block font-headline text-3xl italic text-primary">Good Morning,</h2>
+            <p class="text-on-surface-variant text-xs md:text-sm tracking-wide" id="overview-label">October 2023 Overview</p>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="search-btn" class="p-2 rounded-full hover:bg-surface-container-low transition-colors">
+                <span class="material-symbols-outlined text-on-surface">search</span>
+            </button>
+            <button class="p-1 rounded-full hover:bg-surface-container-low transition-colors">
+                <span class="material-symbols-outlined text-on-surface text-3xl">account_circle</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===================== PAGE: DASHBOARD ===================== -->
+    <div id="page-dashboard" class="px-6 md:px-12 py-8 space-y-12 max-w-7xl">
+
+        <!-- Summary Tiles -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-surface-container-lowest p-8 rounded-3xl group hover:shadow-xl hover:shadow-on-surface/5 transition-all duration-500 cursor-pointer" onclick="showToast('Outstanding: $14,280 across 6 invoices')">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">Outstanding</span>
+                    <div class="flex items-center text-primary bg-primary-fixed px-2 py-1 rounded-lg text-[10px] font-bold">
+                        <span class="material-symbols-outlined text-xs mr-1">trending_up</span> 12%
+                    </div>
+                </div>
+                <div class="font-headline text-4xl text-primary" id="stat-outstanding">$14,280.00</div>
+                <div class="mt-4 h-1.5 w-full bg-surface-container-low rounded-full overflow-hidden">
+                    <div class="h-full bg-primary rounded-full transition-all duration-700" style="width:65%"></div>
+                </div>
+            </div>
+            <div class="bg-primary-container p-8 rounded-3xl group hover:shadow-xl hover:shadow-primary/20 transition-all duration-500 cursor-pointer" onclick="showToast('Collected this month: $8,450 — 82% of target!')">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-on-primary-container">Collected this month</span>
+                    <div class="flex items-center text-on-secondary-container bg-secondary-container px-2 py-1 rounded-lg text-[10px] font-bold">
+                        <span class="material-symbols-outlined text-xs mr-1">check_circle</span> Target
+                    </div>
+                </div>
+                <div class="font-headline text-4xl text-on-primary-container" id="stat-collected">$8,450.00</div>
+                <div class="mt-4 h-1.5 w-full bg-primary/20 rounded-full overflow-hidden">
+                    <div class="h-full bg-on-primary-container rounded-full transition-all duration-700" style="width:82%"></div>
+                </div>
+            </div>
+            <div class="bg-surface-container-high p-8 rounded-3xl group hover:shadow-xl hover:shadow-error/5 transition-all duration-500 cursor-pointer" onclick="showToast('Overdue: $2,100 — follow up with clients!')">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-error">Overdue</span>
+                    <div class="flex items-center text-on-error-container bg-error-container px-2 py-1 rounded-lg text-[10px] font-bold">
+                        <span class="material-symbols-outlined text-xs mr-1">warning</span> 2 Days
+                    </div>
+                </div>
+                <div class="font-headline text-4xl text-on-surface-variant" id="stat-overdue">$2,100.00</div>
+                <div class="mt-4 h-1.5 w-full bg-surface/50 rounded-full overflow-hidden">
+                    <div class="h-full bg-error rounded-full transition-all duration-700" style="width:40%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Due This Week -->
+        <section>
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h3 class="font-headline text-2xl italic text-on-surface">Due this week</h3>
+                    <p class="text-on-surface-variant text-sm" id="due-count">4 upcoming payments pending confirmation</p>
+                </div>
+                <button class="text-primary font-bold text-sm hover:underline decoration-2 underline-offset-4" onclick="navigateTo('clients')">View All</button>
+            </div>
+            <div class="flex gap-6 overflow-x-auto pb-4 scrollbar-hide -mx-6 px-6 snap-x" id="due-cards-container">
+                <!-- Cards rendered by JS -->
+            </div>
+        </section>
+
+        <!-- Recent Payments -->
+        <section class="max-w-4xl">
+            <div class="flex justify-between items-end mb-6">
+                <h3 class="font-headline text-2xl italic text-on-surface">Recent payments</h3>
+                <button class="text-on-surface-variant font-medium text-xs hover:text-primary transition-colors" onclick="exportLedger()">Export Ledger</button>
+            </div>
+            <div class="space-y-4" id="recent-payments-container">
+                <!-- Items rendered by JS -->
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================== PAGE: CLIENTS ===================== -->
+    <div id="page-clients" class="hidden px-6 md:px-12 py-8 max-w-5xl">
+        <div class="flex justify-between items-center mb-8">
+            <div>
+                <h3 class="font-headline text-3xl italic text-on-surface">Clients</h3>
+                <p class="text-on-surface-variant text-sm mt-1">All your active client relationships</p>
+            </div>
+            <button onclick="openModal()" class="bg-primary text-on-primary py-2.5 px-5 rounded-2xl font-medium text-sm flex items-center gap-2 hover:opacity-90 active:scale-95 transition-all">
+                <span class="material-symbols-outlined text-sm">add</span> Add Client
+            </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5" id="clients-grid">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <!-- ===================== PAGE: SUMMARY ===================== -->
+    <div id="page-summary" class="hidden px-6 md:px-12 py-8 max-w-4xl">
+        <h3 class="font-headline text-3xl italic text-on-surface mb-2">Financial Summary</h3>
+        <p class="text-on-surface-variant text-sm mb-8">Year-to-date overview of your freelance income</p>
+
+        <!-- YTD Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            <div class="bg-surface-container-lowest p-5 rounded-2xl">
+                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Total Invoiced</p>
+                <p class="font-headline text-2xl text-primary">$84,200</p>
+            </div>
+            <div class="bg-surface-container-lowest p-5 rounded-2xl">
+                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Collected</p>
+                <p class="font-headline text-2xl text-primary">$67,400</p>
+            </div>
+            <div class="bg-surface-container-lowest p-5 rounded-2xl">
+                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Outstanding</p>
+                <p class="font-headline text-2xl text-on-surface-variant">$14,280</p>
+            </div>
+            <div class="bg-surface-container-lowest p-5 rounded-2xl">
+                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Overdue</p>
+                <p class="font-headline text-2xl text-error">$2,100</p>
+            </div>
+        </div>
+
+        <!-- Monthly Breakdown -->
+        <h4 class="font-headline text-xl italic text-on-surface mb-4">Monthly Breakdown</h4>
+        <div class="space-y-3" id="monthly-breakdown">
+            <!-- Rendered by JS -->
+        </div>
+    </div>
+
+    <!-- ===================== PAGE: SETTINGS ===================== -->
+    <div id="page-settings" class="hidden px-6 md:px-12 py-8 max-w-2xl">
+        <h3 class="font-headline text-3xl italic text-on-surface mb-2">Settings</h3>
+        <p class="text-on-surface-variant text-sm mb-8">Customize your PayTrack experience</p>
+
+        <div class="space-y-4">
+            <div class="bg-surface-container-lowest p-6 rounded-2xl">
+                <h4 class="font-bold text-sm mb-4 text-on-surface">Profile</h4>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs text-on-surface-variant block mb-1">Display Name</label>
+                        <input type="text" value="Freelancer Profile" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"/>
+                    </div>
+                    <div>
+                        <label class="text-xs text-on-surface-variant block mb-1">Business Name</label>
+                        <input type="text" value="Freelance Atelier" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"/>
+                    </div>
+                    <div>
+                        <label class="text-xs text-on-surface-variant block mb-1">Currency</label>
+                        <select class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30">
+                            <option>USD ($)</option>
+                            <option>EUR (€)</option>
+                            <option>GBP (£)</option>
+                            <option>CAD (C$)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface-container-lowest p-6 rounded-2xl">
+                <h4 class="font-bold text-sm mb-4 text-on-surface">Notifications</h4>
+                <div class="space-y-3">
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-on-surface">Overdue payment alerts</span>
+                        <div class="relative">
+                            <input type="checkbox" class="sr-only peer" checked/>
+                            <div class="w-10 h-6 bg-surface-container-high rounded-full peer peer-checked:bg-primary transition-colors"></div>
+                            <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all peer-checked:translate-x-4 shadow-sm"></div>
+                        </div>
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-on-surface">Payment received notifications</span>
+                        <div class="relative">
+                            <input type="checkbox" class="sr-only peer" checked/>
+                            <div class="w-10 h-6 bg-surface-container-high rounded-full peer peer-checked:bg-primary transition-colors"></div>
+                            <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all peer-checked:translate-x-4 shadow-sm"></div>
+                        </div>
+                    </label>
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <span class="text-sm text-on-surface">Weekly summary digest</span>
+                        <div class="relative">
+                            <input type="checkbox" class="sr-only peer"/>
+                            <div class="w-10 h-6 bg-surface-container-high rounded-full peer peer-checked:bg-primary transition-colors"></div>
+                            <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-all peer-checked:translate-x-4 shadow-sm"></div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <button onclick="showToast('Settings saved!')" class="w-full bg-primary text-on-primary py-3 rounded-2xl font-medium text-sm hover:opacity-90 active:scale-95 transition-all">
+                Save Settings
+            </button>
+        </div>
+    </div>
+
+</main>
+
+<!-- ===================== FAB (Mobile) ===================== -->
+<button class="md:hidden fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-2xl shadow-2xl flex items-center justify-center z-50 active:scale-90 transition-transform" id="fab-btn">
+    <span class="material-symbols-outlined">add</span>
+</button>
+
+<!-- ===================== BOTTOM NAV (Mobile) ===================== -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 glass-nav bg-surface/80 flex justify-around items-center py-4 px-2 z-40" id="mobile-nav">
+    <a class="flex flex-col items-center gap-1 text-primary font-bold nav-link" href="#" data-page="dashboard">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-[10px]">Dashboard</span>
+    </a>
+    <a class="flex flex-col items-center gap-1 text-on-surface/50 nav-link" href="#" data-page="clients">
+        <span class="material-symbols-outlined">group</span>
+        <span class="text-[10px]">Clients</span>
+    </a>
+    <a class="flex flex-col items-center gap-1 text-on-surface/50 nav-link" href="#" data-page="summary">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <span class="text-[10px]">Summary</span>
+    </a>
+    <a class="flex flex-col items-center gap-1 text-on-surface/50 nav-link" href="#" data-page="settings">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-[10px]">Settings</span>
+    </a>
+</nav>
+
+<!-- ===================== LOG PAYMENT MODAL ===================== -->
+<div class="modal-overlay" id="payment-modal">
+    <div class="bg-surface-container-lowest rounded-3xl p-8 w-full max-w-md mx-4 shadow-2xl">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-headline text-2xl italic text-on-surface">Log Payment</h3>
+            <button onclick="closeModal()" class="p-1 rounded-full hover:bg-surface-container-low transition-colors">
+                <span class="material-symbols-outlined text-on-surface-variant">close</span>
+            </button>
+        </div>
+        <form id="payment-form" class="space-y-4">
+            <div>
+                <label class="text-xs text-on-surface-variant block mb-1">Client Name</label>
+                <input type="text" id="form-client" placeholder="e.g. Acme Corp" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30" required/>
+            </div>
+            <div>
+                <label class="text-xs text-on-surface-variant block mb-1">Project / Description</label>
+                <input type="text" id="form-project" placeholder="e.g. Brand Identity" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30" required/>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs text-on-surface-variant block mb-1">Amount ($)</label>
+                    <input type="number" id="form-amount" placeholder="0.00" min="0" step="0.01" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30" required/>
+                </div>
+                <div>
+                    <label class="text-xs text-on-surface-variant block mb-1">Due Date</label>
+                    <input type="date" id="form-date" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30" required/>
+                </div>
+            </div>
+            <div>
+                <label class="text-xs text-on-surface-variant block mb-1">Status</label>
+                <select id="form-status" class="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30">
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="draft">Draft</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-2xl border border-outline-variant text-on-surface-variant font-medium text-sm hover:bg-surface-container-low transition-all">
+                    Cancel
+                </button>
+                <button type="submit" class="flex-1 bg-primary text-on-primary py-3 rounded-2xl font-medium text-sm hover:opacity-90 active:scale-95 transition-all">
+                    Log Payment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===================== SEARCH OVERLAY ===================== -->
+<div class="modal-overlay" id="search-overlay">
+    <div class="bg-surface-container-lowest rounded-3xl p-6 w-full max-w-lg mx-4 shadow-2xl">
+        <div class="flex items-center gap-3 mb-5">
+            <span class="material-symbols-outlined text-on-surface-variant">search</span>
+            <input type="text" id="search-input" placeholder="Search clients, invoices..." class="flex-1 bg-transparent text-sm text-on-surface outline-none placeholder:text-on-surface-variant" autofocus/>
+            <button onclick="closeSearch()" class="p-1 rounded-full hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-on-surface-variant text-sm">close</span>
+            </button>
+        </div>
+        <div id="search-results" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </div>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATA =====================
+const payments = [
+    { id: 1, client: 'Northside Creatives', project: 'UI Design', invoice: '#2023-084', amount: 2450, date: 'Oct 14, 2023', status: 'paid', initials: 'NC' },
+    { id: 2, client: 'Elevate Corp', project: 'Consultation', invoice: '#2023-082', amount: 800, date: 'Oct 12, 2023', status: 'paid', initials: 'EC' },
+    { id: 3, client: 'Studio Minimal', project: 'Font License', invoice: '#2023-081', amount: 1200, date: 'Oct 11, 2023', status: 'paid', initials: 'SM' },
+    { id: 4, client: 'Koda Labs', project: 'Web App', invoice: '#2023-079', amount: 4000, date: 'Oct 09, 2023', status: 'paid', initials: 'KL' },
+];
+
+const dueCards = [
+    { initials: 'HL', client: 'Highline Studio', project: 'Brand Identity Phase II', amount: 4500, due: 'Oct 24', status: 'pending', progress: 75 },
+    { initials: 'VN', client: 'Vanguard Network', project: 'Q3 Maintenance', amount: 1200, due: 'Oct 18', status: 'overdue', progress: 100 },
+    { initials: 'AR', client: 'Aura Realty', project: 'Web Development', amount: 6800, due: 'Oct 27', status: 'draft', progress: 20 },
+    { initials: 'KL', client: 'Koda Labs', project: 'Mobile App Phase I', amount: 3500, due: 'Oct 26', status: 'pending', progress: 50 },
+];
+
+const clients = [
+    { initials: 'HL', name: 'Highline Studio', type: 'Design', total: 18500, active: 2 },
+    { initials: 'VN', name: 'Vanguard Network', type: 'Maintenance', total: 9600, active: 1 },
+    { initials: 'AR', name: 'Aura Realty', type: 'Web Dev', total: 22000, active: 1 },
+    { initials: 'NC', name: 'Northside Creatives', type: 'UI/UX', total: 14500, active: 0 },
+    { initials: 'EC', name: 'Elevate Corp', type: 'Consulting', total: 7200, active: 0 },
+    { initials: 'SM', name: 'Studio Minimal', type: 'Licensing', total: 5400, active: 0 },
+    { initials: 'KL', name: 'Koda Labs', type: 'Web App', total: 31000, active: 1 },
+];
+
+const monthlyData = [
+    { month: 'October 2023', invoiced: 24800, collected: 8450, pct: 82 },
+    { month: 'September 2023', invoiced: 18200, collected: 18200, pct: 100 },
+    { month: 'August 2023', invoiced: 15600, collected: 15600, pct: 100 },
+    { month: 'July 2023', invoiced: 21400, collected: 19800, pct: 93 },
+    { month: 'June 2023', invoiced: 12800, collected: 12800, pct: 100 },
+];
+
+// ===================== STATUS CONFIG =====================
+const statusConfig = {
+    pending: { label: 'Pending', bg: 'bg-primary-fixed', text: 'text-on-primary-fixed', barColor: 'bg-primary' },
+    overdue: { label: 'Overdue', bg: 'bg-error-container', text: 'text-on-error-container', barColor: 'bg-error' },
+    draft:   { label: 'Draft',   bg: 'bg-surface-container-high', text: 'text-on-surface-variant', barColor: 'bg-outline' },
+    paid:    { label: 'Paid',    bg: 'bg-secondary-container', text: 'text-on-secondary-container', barColor: 'bg-secondary' },
+};
+
+const initialsColors = {
+    HL: 'bg-secondary-container text-primary',
+    VN: 'bg-tertiary-fixed text-tertiary',
+    AR: 'bg-outline-variant/30 text-on-surface',
+    NC: 'bg-primary-fixed text-primary',
+    EC: 'bg-secondary-container text-on-secondary-container',
+    SM: 'bg-primary-fixed text-primary',
+    KL: 'bg-primary-fixed text-primary',
+};
+
+// ===================== RENDER FUNCTIONS =====================
+function renderDueCards() {
+    const container = document.getElementById('due-cards-container');
+    container.innerHTML = dueCards.map(card => {
+        const s = statusConfig[card.status] || statusConfig.pending;
+        const color = initialsColors[card.initials] || 'bg-primary-fixed text-primary';
+        return `
+        <div class="min-w-[300px] bg-surface-container-lowest p-6 rounded-3xl border border-outline-variant/15 snap-start shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer" onclick="showToast('${card.client}: $${card.amount.toLocaleString()} due ${card.due}')">
+            <div class="flex justify-between items-start mb-6">
+                <div class="w-12 h-12 ${color} rounded-2xl flex items-center justify-center font-bold text-xl">${card.initials}</div>
+                <span class="${s.bg} ${s.text} text-[10px] font-bold uppercase px-2 py-1 rounded-md">${s.label}</span>
+            </div>
+            <h4 class="font-bold text-on-surface mb-1">${card.client}</h4>
+            <p class="text-on-surface-variant text-xs mb-4">${card.project}</p>
+            <div class="flex justify-between items-end mb-2">
+                <span class="text-2xl font-headline text-primary">$${card.amount.toLocaleString()}</span>
+                <span class="text-[10px] text-on-surface-variant">Due ${card.due}</span>
+            </div>
+            <div class="h-1 bg-surface-container-low rounded-full w-full">
+                <div class="h-full ${s.barColor} rounded-full" style="width:${card.progress}%"></div>
+            </div>
+        </div>`;
+    }).join('');
+    document.getElementById('due-count').textContent = `${dueCards.length} upcoming payments pending confirmation`;
+}
+
+function renderRecentPayments() {
+    const container = document.getElementById('recent-payments-container');
+    const bgColors = ['bg-surface-container-lowest', 'bg-surface'];
+    container.innerHTML = payments.map((p, i) => `
+        <div class="flex items-center justify-between p-5 rounded-2xl ${bgColors[i % 2]} hover:bg-surface-container-low transition-all group cursor-pointer" onclick="showToast('${p.client}: +$${p.amount.toLocaleString()} received')">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1">payments</span>
+                </div>
+                <div>
+                    <h5 class="font-bold text-sm">${p.client}</h5>
+                    <p class="text-xs text-on-surface-variant">Inv ${p.invoice} • ${p.project}</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="font-bold text-primary">+$${p.amount.toLocaleString()}.00</p>
+                <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">${p.date}</p>
+            </div>
+        </div>`).join('');
+}
+
+function renderClientsGrid() {
+    const container = document.getElementById('clients-grid');
+    container.innerHTML = clients.map(c => {
+        const color = initialsColors[c.initials] || 'bg-primary-fixed text-primary';
+        return `
+        <div class="bg-surface-container-lowest p-6 rounded-3xl border border-outline-variant/15 hover:shadow-lg transition-all duration-300 cursor-pointer group" onclick="showToast('${c.name}: $${c.total.toLocaleString()} total earnings')">
+            <div class="flex items-center gap-4 mb-5">
+                <div class="w-12 h-12 ${color} rounded-2xl flex items-center justify-center font-bold text-lg">${c.initials}</div>
+                <div>
+                    <h4 class="font-bold text-on-surface">${c.name}</h4>
+                    <p class="text-xs text-on-surface-variant">${c.type}</p>
+                </div>
+            </div>
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Total Billed</p>
+                    <p class="font-headline text-xl text-primary">$${c.total.toLocaleString()}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Active</p>
+                    <span class="${c.active > 0 ? 'bg-primary-fixed text-primary' : 'bg-surface-container-high text-on-surface-variant'} text-xs font-bold px-2 py-1 rounded-lg">${c.active} invoice${c.active !== 1 ? 's' : ''}</span>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderMonthlySummary() {
+    const container = document.getElementById('monthly-breakdown');
+    container.innerHTML = monthlyData.map(m => `
+        <div class="bg-surface-container-lowest p-5 rounded-2xl">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-sm font-bold text-on-surface">${m.month}</span>
+                <span class="text-xs text-on-surface-variant">${m.pct}% collected</span>
+            </div>
+            <div class="flex gap-4 mb-3">
+                <div>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Invoiced</p>
+                    <p class="font-headline text-lg text-on-surface">$${m.invoiced.toLocaleString()}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Collected</p>
+                    <p class="font-headline text-lg text-primary">$${m.collected.toLocaleString()}</p>
+                </div>
+            </div>
+            <div class="h-1.5 bg-surface-container-low rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full transition-all duration-700" style="width:${m.pct}%"></div>
+            </div>
+        </div>`).join('');
+}
+
+// ===================== NAVIGATION =====================
+let currentPage = 'dashboard';
+
+function navigateTo(page) {
+    // Hide all pages
+    document.querySelectorAll('[id^="page-"]').forEach(p => p.classList.add('hidden'));
+    document.getElementById('page-' + page).classList.remove('hidden');
+    currentPage = page;
+
+    // Update desktop nav
+    document.querySelectorAll('#desktop-nav .nav-link').forEach(a => {
+        const isActive = a.dataset.page === page;
+        a.classList.toggle('text-primary', isActive);
+        a.classList.toggle('font-bold', isActive);
+        a.classList.toggle('border-l-2', isActive);
+        a.classList.toggle('border-primary', isActive);
+        a.classList.toggle('bg-surface-container-lowest/50', isActive);
+        a.classList.toggle('translate-x-1', isActive);
+        a.classList.toggle('text-on-surface/50', !isActive);
+    });
+
+    // Update mobile nav
+    document.querySelectorAll('#mobile-nav .nav-link').forEach(a => {
+        const isActive = a.dataset.page === page;
+        a.classList.toggle('text-primary', isActive);
+        a.classList.toggle('font-bold', isActive);
+        a.classList.toggle('text-on-surface/50', !isActive);
+    });
+
+    // Update header
+    const titles = { dashboard: 'Good Morning,', clients: 'Clients', summary: 'Summary', settings: 'Settings' };
+    document.querySelector('header h2').textContent = titles[page] || 'Good Morning,';
+}
+
+// Bind nav links
+document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        navigateTo(link.dataset.page);
+    });
+});
+
+// ===================== MODAL =====================
+function openModal() {
+    document.getElementById('payment-modal').classList.add('active');
+    // Set default date to today
+    document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+}
+
+function closeModal() {
+    document.getElementById('payment-modal').classList.remove('active');
+    document.getElementById('payment-form').reset();
+}
+
+document.getElementById('payment-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const client = document.getElementById('form-client').value.trim();
+    const project = document.getElementById('form-project').value.trim();
+    const amount = parseFloat(document.getElementById('form-amount').value);
+    const dateVal = document.getElementById('form-date').value;
+    const status = document.getElementById('form-status').value;
+
+    const date = new Date(dateVal);
+    const dueStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const initials = client.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const dateDisplay = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const nextInvNum = 2023085 + payments.length;
+
+    // Add to due cards if not paid
+    if (status !== 'paid') {
+        dueCards.unshift({ initials, client, project, amount, due: dueStr, status, progress: status === 'overdue' ? 100 : 30 });
+        renderDueCards();
+    } else {
+        // Add to recent payments
+        payments.unshift({ id: payments.length + 1, client, project, invoice: `#${nextInvNum}`, amount, date: dateDisplay, status: 'paid', initials });
+        renderRecentPayments();
+    }
+
+    // Add to clients if new
+    const existing = clients.find(c => c.name.toLowerCase() === client.toLowerCase());
+    if (existing) {
+        existing.total += amount;
+        if (status !== 'paid') existing.active++;
+    } else {
+        clients.push({ initials, name: client, type: project, total: amount, active: status !== 'paid' ? 1 : 0 });
+    }
+    renderClientsGrid();
+
+    closeModal();
+    showToast(`Payment logged for ${client}!`);
+});
+
+// FAB & desktop button open modal
+document.getElementById('fab-btn').addEventListener('click', openModal);
+document.getElementById('log-payment-btn-desktop').addEventListener('click', openModal);
+
+// Close modal on overlay click
+document.getElementById('payment-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// ===================== SEARCH =====================
+document.getElementById('search-btn').addEventListener('click', () => {
+    document.getElementById('search-overlay').classList.add('active');
+    setTimeout(() => document.getElementById('search-input').focus(), 100);
+});
+
+document.getElementById('search-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeSearch();
+});
+
+function closeSearch() {
+    document.getElementById('search-overlay').classList.remove('active');
+    document.getElementById('search-input').value = '';
+    document.getElementById('search-results').innerHTML = '';
+}
+
+document.getElementById('search-input').addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    const results = document.getElementById('search-results');
+    if (!q) { results.innerHTML = ''; return; }
+
+    const matches = [
+        ...payments.filter(p => p.client.toLowerCase().includes(q) || p.project.toLowerCase().includes(q)),
+        ...dueCards.filter(d => d.client.toLowerCase().includes(q) || d.project.toLowerCase().includes(q))
+    ].slice(0, 6);
+
+    if (!matches.length) {
+        results.innerHTML = '<p class="text-xs text-on-surface-variant text-center py-4">No results found</p>';
+        return;
+    }
+
+    results.innerHTML = matches.map(m => {
+        const amount = m.amount || 0;
+        const status = m.status || 'paid';
+        const s = statusConfig[status] || statusConfig.paid;
+        return `<div class="flex items-center justify-between p-3 rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors" onclick="closeSearch(); showToast('${m.client}: $${amount.toLocaleString()}')">
+            <div>
+                <p class="text-sm font-bold text-on-surface">${m.client}</p>
+                <p class="text-xs text-on-surface-variant">${m.project || ''}</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm font-bold text-primary">$${amount.toLocaleString()}</p>
+                <span class="${s.bg} ${s.text} text-[10px] font-bold px-2 py-0.5 rounded">${s.label}</span>
+            </div>
+        </div>`;
+    }).join('');
+});
+
+// ===================== TOAST =====================
+let toastTimer;
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===================== EXPORT =====================
+function exportLedger() {
+    const rows = ['Client,Project,Invoice,Amount,Date,Status',
+        ...payments.map(p => `${p.client},${p.project},${p.invoice},$${p.amount},${p.date},${p.status}`)
+    ].join('\n');
+    const blob = new Blob([rows], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'paytrack-ledger.csv'; a.click();
+    URL.revokeObjectURL(url);
+    showToast('Ledger exported as CSV!');
+}
+
+// ===================== SET CURRENT DATE =====================
+const now = new Date();
+document.getElementById('overview-label').textContent =
+    now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + ' Overview';
+
+// ===================== INIT =====================
+renderDueCards();
+renderRecentPayments();
+renderClientsGrid();
+renderMonthlySummary();
+</script>
+</body></html>
