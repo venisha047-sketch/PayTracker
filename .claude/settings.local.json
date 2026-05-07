@@ -19,7 +19,11 @@
       "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO/assets/landing.png\")",
       "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" /Users/venishatrivedi/PayTrack/portfolio-preview/assets/landing.png)",
       "Bash(npx vercel *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(npm show *)",
+      "Bash(node -e \"const v=JSON.parse\\(require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\)\\); const filtered=v.filter\\(x=>x.startsWith\\('15.'\\)\\); console.log\\(filtered.slice\\(-10\\).join\\('\\\\n'\\)\\)\")",
+      "Bash(git add *)",
+      "Bash(git commit *)"
     ]
   }
 }
