@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Claude_Preview__preview_start",
+      "Read(//usr/local/bin/**)",
+      "Read(//Users/venishatrivedi/.nvm/versions/**)",
+      "Read(//opt/homebrew/bin/**)",
+      "Read(//opt/**)",
+      "Bash(npm install:*)",
+      "Bash(export PATH=\"$PATH:/opt/homebrew/bin:/usr/local/bin\")",
+      "Read(//Users/venishatrivedi/**)",
+      "Read(//usr/local/lib/**)",
+      "Bash(zip -r PayTrack.zip PayTrack --exclude \"PayTrack/node_modules/*\" --exclude \"PayTrack/.next/*\")",
+      "Bash(mkdir -p \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO/.claude\")",
+      "Bash(ln -sfn \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO\" /Users/venishatrivedi/PayTrack/portfolio-preview)",
+      "Bash(rm /Users/venishatrivedi/PayTrack/portfolio-preview && mkdir -p /Users/venishatrivedi/PayTrack/portfolio-preview/assets && cp \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO/ai-universe.html\" /Users/venishatrivedi/PayTrack/portfolio-preview/ && cp \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO/assets/\"*.png /Users/venishatrivedi/PayTrack/portfolio-preview/assets/ && ls /Users/venishatrivedi/PayTrack/portfolio-preview/ /Users/venishatrivedi/PayTrack/portfolio-preview/assets/)",
+      "Bash(find /tmp /var/folders -name \"*.png\" -mmin -5 2>/dev/null | head -10; ls -lt ~/Downloads 2>/dev/null | head -10)",
+      "Bash(find ~/.claude -name \"*.png\" -mmin -10 2>/dev/null; find /var/folders -name \"*.png\" -mmin -10 2>/dev/null | head -5; find /tmp -name \"*.png\" -mmin -10 2>/dev/null | head -5)",
+      "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO/assets/landing.png\")",
+      "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" /Users/venishatrivedi/PayTrack/portfolio-preview/assets/landing.png)"
+    ]
+  }
+}

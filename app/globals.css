@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #163428;
+  --color-surface: #f9f9f7;
+  --color-on-surface: #1a1c1b;
+}
+
+.dark {
+  --color-primary: #adcebd;
+  --color-surface: #111413;
+  --color-on-surface: #e2e3e0;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+    @apply bg-surface text-on-surface;
+  }
+
+  .dark body {
+    background-color: #111413;
+    color: #e2e3e0;
+  }
+}
+
+@layer utilities {
+  .font-headline {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+  }
+
+  .glass-nav {
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+}
+
+/* Material Symbols */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Skeleton animation */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8e8e6 25%, #f4f4f1 50%, #e8e8e6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.dark .skeleton {
+  background: linear-gradient(90deg, #2a2c2b 25%, #353735 50%, #2a2c2b 75%);
+  background-size: 200% 100%;
+}
+
+/* Checkmark animation */
+@keyframes checkmark {
+  0% { stroke-dashoffset: 50; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.checkmark-path {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: checkmark 0.4s ease-out forwards;
+}
+
+/* Dark mode colors */
+.dark .bg-surface { background-color: #111413; }
+.dark .bg-surface-container-lowest { background-color: #1a1c1b; }
+.dark .bg-surface-container-low { background-color: #1f2120; }
+.dark .bg-surface-container { background-color: #252726; }
+.dark .bg-surface-container-high { background-color: #2a2c2b; }
+.dark .bg-primary-container { background-color: #1d3328; }
+.dark .bg-primary-fixed { background-color: #1d3328; }
+.dark .bg-secondary-container { background-color: #1f3028; }
+.dark .bg-error-container { background-color: #3b0909; }
+.dark .text-primary { color: #adcebd; }
+.dark .text-on-surface { color: #e2e3e0; }
+.dark .text-on-surface-variant { color: #c1c8c3; }
+.dark .text-on-primary-container { color: #adcebd; }
+.dark .text-on-secondary-container { color: #b7cbbf; }
+.dark .text-on-error-container { color: #ffb4ab; }
+.dark .text-error { color: #ffb4ab; }
+.dark .border-outline-variant { border-color: #3a3f3c; }

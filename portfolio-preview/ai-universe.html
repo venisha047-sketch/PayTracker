@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The AI Universe — A Journey of Intelligence, Creation & Impact</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4b06a;
+    --gold-soft: #f0d9a0;
+    --cyan: #6fd1ff;
+    --purple: #b18cff;
+    --magenta: #e07cff;
+    --text: #f0f0ff;
+    --text-dim: #b8bce0;
+    --panel: rgba(5, 7, 22, 0.7);
+    --panel-strong: rgba(5, 7, 22, 0.92);
+    --panel-border: rgba(212, 176, 106, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: #03040f;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* === GLOBAL ATMOSPHERE — fixed image layer that lives behind everything === */
+  .world-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(177, 140, 255, 0.35), transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(111, 209, 255, 0.3), transparent 60%),
+      url('assets/map.png') center / cover no-repeat,
+      #03040f;
+    filter: blur(2px) brightness(0.5) saturate(1.2);
+    transform: scale(1.05);
+  }
+
+  .world-veil {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse at 50% 30%, transparent 0%, rgba(3, 4, 15, 0.6) 70%),
+      linear-gradient(180deg, rgba(3, 4, 15, 0.4) 0%, rgba(3, 4, 15, 0.85) 100%);
+    pointer-events: none;
+  }
+
+  #stars {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* === HERO with portal.png === */
+  header.hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem 2rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: url('assets/portal.png') center / cover no-repeat;
+    z-index: -1;
+  }
+
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center 70%, transparent 0%, rgba(3, 4, 15, 0.4) 50%, rgba(3, 4, 15, 0.95) 100%),
+      linear-gradient(180deg, rgba(3, 4, 15, 0.3) 0%, transparent 30%, rgba(3, 4, 15, 0.7) 100%);
+  }
+
+  .ornament {
+    color: var(--gold);
+    font-size: 1.5rem;
+    letter-spacing: 0.5em;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 30px rgba(212, 176, 106, 0.8);
+    animation: glow-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { text-shadow: 0 0 30px rgba(212, 176, 106, 0.8); }
+    50% { text-shadow: 0 0 60px rgba(212, 176, 106, 1), 0 0 100px rgba(111, 209, 255, 0.6); }
+  }
+
+  h1.title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-soft), var(--cyan), var(--purple), var(--gold-soft));
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+    animation: gradient-shift 8s ease-in-out infinite;
+    text-shadow: 0 0 80px rgba(177, 140, 255, 0.4);
+  }
+
+  @keyframes gradient-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    color: var(--gold-soft);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    text-shadow: 0 0 20px rgba(212, 176, 106, 0.6);
+  }
+
+  .keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: center;
+    margin-bottom: 3rem;
+    max-width: 800px;
+  }
+
+  .keyword {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    padding: 0.6rem 1.4rem;
+    background: rgba(8, 10, 30, 0.4);
+    border: 1px solid rgba(212, 176, 106, 0.3);
+    backdrop-filter: blur(8px);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .keyword:hover {
+    color: #fff;
+    border-color: var(--gold);
+    background: rgba(212, 176, 106, 0.15);
+    box-shadow: 0 0 30px rgba(212, 176, 106, 0.4), inset 0 0 20px rgba(111, 209, 255, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--gold-soft);
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    animation: bob 2.5s ease-in-out infinite;
+    text-shadow: 0 0 20px rgba(212, 176, 106, 0.6);
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.6; }
+    50% { transform: translateX(-50%) translateY(10px); opacity: 1; }
+  }
+
+  /* === MAP KEY (fixed) === */
+  .map-key {
+    position: fixed;
+    top: 1.5rem;
+    left: 1.5rem;
+    background: var(--panel-strong);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 1.2rem 1.5rem;
+    backdrop-filter: blur(16px);
+    z-index: 50;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    opacity: 0;
+    transform: translateX(-30px);
+    pointer-events: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .map-key.visible { opacity: 1; transform: translateX(0); pointer-events: all; }
+
+  .map-key-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+    text-shadow: 0 0 12px rgba(212, 176, 106, 0.5);
+  }
+
+  .map-key-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .map-key-item:hover { color: var(--gold-soft); transform: translateX(3px); }
+
+  .key-glyph {
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: var(--gold);
+    box-shadow: 0 0 8px rgba(212, 176, 106, 0.4);
+  }
+
+  /* === YOU ARE HERE === */
+  .you-are-here {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    background: var(--panel-strong);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 1rem 1.3rem;
+    backdrop-filter: blur(16px);
+    z-index: 50;
+    max-width: 250px;
+    transition: opacity 0.5s ease;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .you-are-here.visible { opacity: 1; pointer-events: all; }
+
+  .yah-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    text-shadow: 0 0 10px rgba(212, 176, 106, 0.5);
+  }
+
+  .yah-station {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold-soft);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  .yah-text {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* === JOURNEY === */
+  .journey {
+    position: relative;
+    padding: 2rem 0 6rem;
+  }
+
+  /* === STATION === */
+  .station {
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Each station gets a portion of zones.png as immersive background.
+     zones.png is roughly a 3x3 grid:
+     row 0:  Gate           | Constellation Realm | Forge Workshop
+     row 1:  Library Obs    | Living City         | Playground
+     row 2:  Mini-map       | Title plate         | Contact Ritual
+     We size at 300% 300% and position to expose one tile. */
+  .station-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: url('assets/zones.png');
+    background-size: 300% 300%;
+    background-repeat: no-repeat;
+    transform: scale(1.05);
+    transition: transform 8s ease-out;
+  }
+
+  .station.in-view .station-bg { transform: scale(1.12); }
+
+  .station-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, rgba(3, 4, 15, 0.55) 0%, rgba(3, 4, 15, 0.9) 100%);
+  }
+
+  /* Tile coordinates for a 3-col × 3-row grid scaled at 300%:
+     positions: 0% / 50% / 100% on each axis */
+  #station-1 .station-bg { background-position: 0% 0%; }      /* The Gate */
+  #station-2 .station-bg { background-position: 50% 0%; }     /* Constellation Realm */
+  #station-3 .station-bg { background-position: 100% 0%; }    /* Forge Workshop */
+  #station-4 .station-bg { background-position: 0% 50%; }     /* Library Observatory */
+  #station-5 .station-bg { background-position: 50% 50%; }    /* Living City */
+  #station-6 .station-bg { background-position: 100% 50%; }   /* Playground */
+  #station-7 .station-bg { background-position: 100% 100%; }  /* Contact Ritual */
+
+  /* === STATION CONTENT === */
+  .station-inner {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    opacity: 0;
+    transform: translateY(60px);
+    transition: opacity 1s ease, transform 1s ease;
+  }
+
+  .station.in-view .station-inner {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .station:nth-child(even) .station-card { order: 2; }
+
+  .station-card {
+    background: var(--panel-strong);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    backdrop-filter: blur(20px);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.5),
+      0 0 80px rgba(111, 209, 255, 0.08),
+      inset 0 0 30px rgba(212, 176, 106, 0.03);
+    cursor: pointer;
+    transition: all 0.5s ease;
+    position: relative;
+  }
+
+  .station-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    pointer-events: none;
+    background: linear-gradient(135deg,
+      rgba(212, 176, 106, 0.4),
+      transparent 30%,
+      transparent 70%,
+      rgba(111, 209, 255, 0.3)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 1px;
+    opacity: 0.6;
+    transition: opacity 0.4s ease;
+  }
+
+  .station-card:hover { transform: translateY(-6px); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 100px rgba(212, 176, 106, 0.2); }
+  .station-card:hover::before { opacity: 1; }
+
+  .station-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    font-family: 'Cinzel', serif;
+    color: var(--gold-soft);
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 25px rgba(212, 176, 106, 0.4), inset 0 0 15px rgba(212, 176, 106, 0.15);
+    background: radial-gradient(circle, rgba(212, 176, 106, 0.15), transparent);
+  }
+
+  .station-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--gold-soft);
+    margin-bottom: 1.2rem;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 30px rgba(212, 176, 106, 0.4);
+  }
+
+  .station-tagline {
+    color: var(--text);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    font-weight: 300;
+  }
+
+  .station-detail {
+    color: var(--text-dim);
+    font-size: 0.92rem;
+    line-height: 1.8;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s ease, margin 0.6s ease, opacity 0.6s ease;
+    opacity: 0;
+  }
+
+  .station-card.expanded .station-detail {
+    max-height: 600px;
+    margin-top: 1rem;
+    opacity: 1;
+  }
+
+  .expand-cue {
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.8;
+    transition: all 0.3s ease;
+  }
+
+  .station-card.expanded .expand-cue { opacity: 1; transform: rotate(180deg) translateY(-2px); }
+
+  /* === SIDE PORTAL — empty visual side that lets the bg breathe === */
+  .station-portal {
+    height: 400px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .portal-ring {
+    width: 280px;
+    height: 280px;
+    border: 1px solid rgba(212, 176, 106, 0.4);
+    border-radius: 50%;
+    position: relative;
+    animation: rotate 40s linear infinite;
+  }
+
+  .portal-ring::before, .portal-ring::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+  }
+
+  .portal-ring::before {
+    inset: 30px;
+    border-color: rgba(111, 209, 255, 0.4);
+    animation: rotate 25s linear infinite reverse;
+  }
+
+  .portal-ring::after {
+    inset: 60px;
+    border-color: rgba(177, 140, 255, 0.4);
+    animation: rotate 18s linear infinite;
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .portal-glyph {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    color: var(--gold-soft);
+    text-shadow: 0 0 30px rgba(212, 176, 106, 0.8);
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  /* === FOOTER === */
+  footer.signal-footer {
+    position: relative;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    background: linear-gradient(180deg, transparent, rgba(3, 4, 15, 0.95));
+    border-top: 1px solid rgba(212, 176, 106, 0.2);
+  }
+
+  .footer-stack { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; }
+
+  .footer-tagline {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 2vw, 1.4rem);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px currentColor;
+  }
+
+  .footer-tagline.one { color: var(--gold-soft); }
+  .footer-tagline.two { color: var(--purple); }
+  .footer-tagline.three { color: var(--cyan); }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 900px) {
+    .station-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .station:nth-child(even) .station-card { order: initial; }
+    .station-portal { height: 250px; }
+    .portal-ring { width: 200px; height: 200px; }
+    .map-key { display: none; }
+    .you-are-here { left: 1rem; right: 1rem; bottom: 1rem; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="world-bg"></div>
+<div class="world-veil"></div>
+<canvas id="stars"></canvas>
+
+<aside class="map-key" id="mapKey">
+  <div class="map-key-title">Map Key</div>
+  <div class="map-key-item" data-target="station-2"><span class="key-glyph">◈</span>Knowledge</div>
+  <div class="map-key-item" data-target="station-3"><span class="key-glyph">✦</span>Creation</div>
+  <div class="map-key-item" data-target="station-5"><span class="key-glyph">◉</span>Collaboration</div>
+  <div class="map-key-item" data-target="station-6"><span class="key-glyph">⬡</span>Experimentation</div>
+  <div class="map-key-item" data-target="station-7"><span class="key-glyph">✺</span>Connection</div>
+</aside>
+
+<aside class="you-are-here" id="youAreHere">
+  <div class="yah-title">◉ You Are Here</div>
+  <div class="yah-station" id="yahStation">The Door</div>
+  <div class="yah-text">Every step you take shapes the world. Every connection amplifies the signal.</div>
+</aside>
+
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="ornament">✦ ◈ ✦</div>
+  <h1 class="title">The AI Universe</h1>
+  <p class="subtitle">A Journey of Intelligence, Creation &amp; Impact</p>
+  <div class="keywords">
+    <span class="keyword">Explore</span>
+    <span class="keyword">Learn</span>
+    <span class="keyword">Build</span>
+    <span class="keyword">Collaborate</span>
+    <span class="keyword">Experiment</span>
+    <span class="keyword">Connect</span>
+    <span class="keyword">Leave a Signal</span>
+  </div>
+  <div class="scroll-hint">Step Through ↓</div>
+</header>
+
+<section class="journey">
+
+  <div class="station" id="station-1" data-name="The Door">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">1</div>
+        <div class="station-name">The Door</div>
+        <div class="station-tagline">Every journey begins with a choice. Step through. Everything changes.</div>
+        <div class="station-detail">
+          The threshold between curiosity and commitment. Possibility crystallizes into intention.
+          You are not yet a builder, a researcher, or a collaborator — you are simply someone who
+          decided to walk forward. That choice is the most powerful part of the entire journey.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">✦</div></div>
+    </div>
+  </div>
+
+  <div class="station" id="station-2" data-name="The Skill Realm">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">2</div>
+        <div class="station-name">The Skill Realm</div>
+        <div class="station-tagline">Nurture knowledge. Grow capabilities. Unlock potential.</div>
+        <div class="station-detail">
+          A constellation of living knowledge. Every star is a concept, every connection a fundamental.
+          Here you sharpen the tools of thought — math, code, language, design — not as obligations
+          but as instruments. Mastery compounds. Curiosity is the only currency.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">◈</div></div>
+    </div>
+  </div>
+
+  <div class="station" id="station-3" data-name="The Build Lab">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">3</div>
+        <div class="station-name">The Build Lab</div>
+        <div class="station-tagline">Design. Engineer. Prototype. Iterate. Build the future.</div>
+        <div class="station-detail">
+          The forge where ideas take shape. Models train, prototypes fail and try again, screens hum
+          through the night. This is where you stop consuming and start producing. The build is the
+          lesson; the lesson is the build.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">✶</div></div>
+    </div>
+  </div>
+
+  <div class="station" id="station-4" data-name="The Research Tower">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">4</div>
+        <div class="station-name">The Research Tower</div>
+        <div class="station-tagline">Seek truth. Decode complexity. Expand the frontier of understanding.</div>
+        <div class="station-detail">
+          A spire of crystal and signal, reaching past what is known. Research is patience disguised
+          as ambition — asking the question no one has asked, sitting with not-knowing long enough for
+          an answer to emerge.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">⟁</div></div>
+    </div>
+  </div>
+
+  <div class="station" id="station-5" data-name="The Agency Floor">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">5</div>
+        <div class="station-name">The Agency Floor</div>
+        <div class="station-tagline">Collaborate. Orchestrate. Deploy intelligent AI systems.</div>
+        <div class="station-detail">
+          The arena of coordinated action — a living city of agents, humans, and systems aligned around
+          shared goals. Individual capability becomes collective momentum. The work scales because the
+          work is shared.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">◉</div></div>
+    </div>
+  </div>
+
+  <div class="station" id="station-6" data-name="The Playground">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">6</div>
+        <div class="station-name">The Playground</div>
+        <div class="station-tagline">Experiment. Imagine. Play. Break. Create. Magic happens here.</div>
+        <div class="station-detail">
+          The realm without consequence — where ideas can be wrong, weird, half-formed, recombinant.
+          Most breakthroughs are born from play. Protect this space. Return to it often.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">⬡</div></div>
+    </div>
+  </div>
+
+  <div class="station" id="station-7" data-name="The Signal">
+    <div class="station-bg"></div>
+    <div class="station-inner">
+      <div class="station-card" onclick="toggleStation(this)">
+        <div class="station-number">7</div>
+        <div class="station-name">The Signal</div>
+        <div class="station-tagline">Let's create — together. Build the future.</div>
+        <div class="station-detail">
+          The journey is not solitary. Whatever you make, send a signal back into the universe —
+          a project, a paper, a kindness, a question. That is how the map gets bigger.
+        </div>
+        <div class="expand-cue">▾ Open</div>
+      </div>
+      <div class="station-portal"><div class="portal-ring"></div><div class="portal-glyph">✺</div></div>
+    </div>
+  </div>
+
+</section>
+
+<footer class="signal-footer">
+  <div class="footer-stack">
+    <div class="footer-tagline one">One Universe</div>
+    <div class="footer-tagline two">Infinite Possibilities</div>
+    <div class="footer-tagline three">Your Impact</div>
+  </div>
+</footer>
+
+<script>
+  // === Starfield ===
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 220 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.6 + 0.2,
+      a: Math.random() * 0.7 + 0.2,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 1.5 + 0.5,
+    }));
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = performance.now() * 0.001;
+    for (const s of stars) {
+      const tw = (Math.sin(t * s.speed + s.phase) + 1) / 2;
+      ctx.globalAlpha = s.a * (0.3 + tw * 0.7);
+      ctx.fillStyle = '#f0f0ff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (s.r > 1.2) {
+        ctx.globalAlpha = s.a * tw * 0.4;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawStars);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  drawStars();
+
+  // === Station expand toggle ===
+  function toggleStation(el) {
+    el.classList.toggle('expanded');
+  }
+
+  // === Reveal & active tracking ===
+  const stations = document.querySelectorAll('.station');
+  const mapKey = document.getElementById('mapKey');
+  const yah = document.getElementById('youAreHere');
+  const yahStation = document.getElementById('yahStation');
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('in-view');
+    });
+  }, { threshold: 0.25 });
+
+  stations.forEach(s => revealObserver.observe(s));
+
+  const activeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        yahStation.textContent = entry.target.dataset.name;
+      }
+    });
+  }, { threshold: 0.5 });
+
+  stations.forEach(s => activeObserver.observe(s));
+
+  // Show map key & YAH after hero
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const scrolled = window.scrollY > window.innerHeight * 0.6;
+        mapKey.classList.toggle('visible', scrolled);
+        yah.classList.toggle('visible', scrolled);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  });
+
+  // Map key navigation
+  document.querySelectorAll('.map-key-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const target = item.dataset.target;
+      if (target) document.getElementById(target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+
+</body>
+</html>
