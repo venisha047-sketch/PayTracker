@@ -430,7 +430,7 @@
   function openDoor(e) {
     if (e) e.preventDefault();
     document.body.classList.add('opening');
-    setTimeout(() => { window.location.href = 'ai-universe.html'; }, 1000);
+    setTimeout(() => { window.location.href = 'world.html'; }, 1000);
   }
   document.querySelectorAll('.enter-btn').forEach(el => el.addEventListener('click', openDoor));
 </script>

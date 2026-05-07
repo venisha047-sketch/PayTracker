@@ -80,6 +80,8 @@ export default function AuthPage() {
         setError("An account with this email already exists. Sign in instead.");
       } else if (msg.includes("Password should be at least")) {
         setError("Password must be at least 6 characters.");
+      } else if (msg.toLowerCase().includes("email rate limit") || msg.toLowerCase().includes("rate limit")) {
+        setError("Too many emails sent. Please wait a few minutes before trying again.");
       } else {
         setError(msg);
       }
@@ -128,7 +130,15 @@ export default function AuthPage() {
       redirectTo: `${window.location.origin}/auth/reset`,
     });
     setResetLoading(false);
-    if (error) { setResetError(error.message); return; }
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("rate limit") || msg.includes("email rate")) {
+        setResetError("Too many emails sent. Please wait a few minutes and try again.");
+      } else {
+        setResetError(error.message);
+      }
+      return;
+    }
     setScreen("reset-sent");
   }
 

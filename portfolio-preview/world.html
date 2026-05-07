@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The AI Universe — The World</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #d4b06a;
+    --gold-soft: #f0d9a0;
+    --cyan: #6fd1ff;
+    --purple: #b18cff;
+    --magenta: #e07cff;
+    --text: #f0f0ff;
+    --text-dim: #b8bce0;
+    --panel: rgba(8, 10, 30, 0.78);
+    --panel-strong: rgba(5, 7, 22, 0.94);
+    --panel-border: rgba(212, 176, 106, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #03040f; color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  /* === TOP NAV === */
+  nav.topnav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: linear-gradient(180deg, rgba(3, 4, 15, 0.95), rgba(3, 4, 15, 0));
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    display: flex; align-items: center; gap: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    font-size: 0.9rem;
+  }
+
+  .logo-glyph {
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--purple);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--purple);
+    box-shadow: 0 0 12px rgba(177, 140, 255, 0.4);
+    background: rgba(177, 140, 255, 0.08);
+  }
+
+  .nav-back {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--purple);
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .nav-back:hover {
+    background: rgba(177, 140, 255, 0.15);
+    box-shadow: 0 0 25px rgba(177, 140, 255, 0.4);
+  }
+
+  /* === MAP CANVAS === */
+  .world {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 5rem 1rem 3rem;
+    isolation: isolate;
+  }
+
+  .world::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at top, rgba(177, 140, 255, 0.15), transparent 60%),
+                radial-gradient(ellipse at bottom, rgba(111, 209, 255, 0.1), transparent 60%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* The map container — sized to image aspect, centered */
+  .map-stage {
+    position: relative;
+    width: min(100%, 900px);
+    aspect-ratio: 2 / 3;  /* The journey map is portrait */
+    background: url('assets/map.png') center / contain no-repeat;
+    border-radius: 8px;
+    box-shadow: 0 0 80px rgba(177, 140, 255, 0.25), 0 0 200px rgba(111, 209, 255, 0.1);
+  }
+
+  /* === HOTSPOTS — coordinates are % of map-stage === */
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 176, 106, 0.25), transparent 70%);
+    border: 1.5px solid var(--gold);
+    cursor: pointer;
+    z-index: 5;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-soft);
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    box-shadow: 0 0 20px rgba(212, 176, 106, 0.4);
+    animation: pulse-ring 3s ease-out infinite;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 20px rgba(212, 176, 106, 0.4); }
+    50%      { box-shadow: 0 0 40px rgba(212, 176, 106, 0.8), 0 0 80px rgba(111, 209, 255, 0.3); }
+  }
+
+  .hotspot:hover {
+    transform: translate(-50%, -50%) scale(1.25);
+    background: radial-gradient(circle, rgba(212, 176, 106, 0.6), rgba(111, 209, 255, 0.3) 70%);
+    box-shadow: 0 0 60px rgba(212, 176, 106, 0.9), 0 0 120px rgba(111, 209, 255, 0.5);
+    z-index: 8;
+  }
+
+  /* hotspot positions (% of map-stage) — calibrated for the journey-map composition */
+  #hs-door         { top: 11%;  left: 50%; }
+  #hs-skill        { top: 32%;  left: 22%; }
+  #hs-build        { top: 35%;  left: 78%; }
+  #hs-research     { top: 56%;  left: 22%; }
+  #hs-agency       { top: 58%;  left: 78%; }
+  #hs-playground   { top: 78%;  left: 50%; }
+  #hs-signal       { top: 95%;  left: 50%; }
+
+  /* === DETAIL PANEL === */
+  .detail {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.92);
+    width: min(560px, 92vw);
+    max-height: 80vh;
+    background: var(--panel-strong);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 2.5rem;
+    z-index: 200;
+    box-shadow: 0 30px 100px rgba(0,0,0,0.7), 0 0 80px rgba(212,176,106,0.2);
+    backdrop-filter: blur(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    overflow-y: auto;
+  }
+
+  .detail.open {
+    opacity: 1;
+    pointer-events: all;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .detail-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 4, 15, 0.7);
+    backdrop-filter: blur(4px);
+    z-index: 150;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .detail-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .detail-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: transparent;
+    border: 1px solid rgba(212, 176, 106, 0.4);
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    color: var(--gold-soft);
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .detail-close:hover {
+    background: rgba(212, 176, 106, 0.2);
+    border-color: var(--gold);
+  }
+
+  .detail-num {
+    display: inline-flex;
+    width: 50px; height: 50px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif;
+    color: var(--gold-soft);
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 0 25px rgba(212, 176, 106, 0.4);
+    background: radial-gradient(circle, rgba(212, 176, 106, 0.15), transparent);
+  }
+
+  .detail-name {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    color: var(--gold-soft);
+    margin-bottom: 1rem;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 25px rgba(212, 176, 106, 0.3);
+  }
+
+  .detail-tagline {
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+    font-weight: 300;
+  }
+
+  .detail-body {
+    color: var(--text-dim);
+    font-size: 0.92rem;
+    line-height: 1.8;
+  }
+
+  /* === MAP KEY (bottom-left) === */
+  .map-key {
+    position: fixed;
+    bottom: 1.5rem; left: 1.5rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 1rem 1.3rem;
+    backdrop-filter: blur(12px);
+    z-index: 50;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .map-key-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+  }
+
+  .map-key-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+  }
+
+  .key-glyph {
+    width: 18px; height: 18px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+    color: var(--gold);
+    box-shadow: 0 0 6px rgba(212,176,106,0.4);
+  }
+
+  /* === YOU ARE HERE (bottom-right) === */
+  .yah {
+    position: fixed;
+    bottom: 1.5rem; right: 1.5rem;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 1rem 1.3rem;
+    backdrop-filter: blur(12px);
+    z-index: 50;
+    max-width: 240px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    text-align: right;
+  }
+
+  .yah-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .yah-pin {
+    color: var(--gold-soft);
+    font-size: 1.5rem;
+    margin: 0.2rem 0 0.4rem;
+    text-shadow: 0 0 15px var(--gold);
+  }
+
+  .yah-text {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+  }
+
+  /* === HINT === */
+  .hint {
+    position: fixed;
+    top: 5rem; left: 50%;
+    transform: translateX(-50%);
+    color: var(--gold-soft);
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    text-shadow: 0 0 15px rgba(212, 176, 106, 0.6);
+    background: rgba(8, 10, 30, 0.6);
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    border: 1px solid rgba(212, 176, 106, 0.25);
+    backdrop-filter: blur(8px);
+    animation: hint-pulse 4s ease-in-out infinite;
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  @keyframes hint-pulse {
+    0%, 100% { opacity: 0.6; }
+    50%      { opacity: 1; }
+  }
+
+  /* === ENTRANCE TRANSITION === */
+  body {
+    animation: world-fade-in 1.5s ease-out;
+  }
+
+  @keyframes world-fade-in {
+    from { opacity: 0; filter: blur(8px) brightness(2); }
+    to   { opacity: 1; filter: blur(0) brightness(1); }
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 720px) {
+    .map-stage { width: 100%; }
+    .hotspot { width: 36px; height: 36px; font-size: 0.75rem; }
+    .map-key, .yah { font-size: 0.7rem; padding: 0.7rem 1rem; }
+    .yah { max-width: 160px; }
+    .hint { font-size: 0.65rem; letter-spacing: 0.25em; padding: 0.4rem 0.9rem; top: 4.5rem; }
+    nav.topnav { padding: 0.8rem 1rem; }
+    .detail { padding: 2rem 1.5rem; }
+    .detail-name { font-size: 1.6rem; }
+  }
+
+  /* starfield over map */
+  #stars { position: fixed; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<nav class="topnav">
+  <div class="logo">
+    <span class="logo-glyph">◈</span>
+    <span>AI UNIVERSE</span>
+  </div>
+  <a class="nav-back" href="landing.html">← Back to Threshold</a>
+</nav>
+
+<div class="hint">Tap a Realm to Explore</div>
+
+<section class="world">
+  <div class="map-stage" id="mapStage">
+    <button class="hotspot" id="hs-door"       data-station="door"       aria-label="The Door">1</button>
+    <button class="hotspot" id="hs-skill"      data-station="skill"      aria-label="The Skill Realm">2</button>
+    <button class="hotspot" id="hs-build"      data-station="build"      aria-label="The Build Lab">3</button>
+    <button class="hotspot" id="hs-research"   data-station="research"   aria-label="The Research Tower">4</button>
+    <button class="hotspot" id="hs-agency"     data-station="agency"     aria-label="The Agency Floor">5</button>
+    <button class="hotspot" id="hs-playground" data-station="playground" aria-label="The Playground">6</button>
+    <button class="hotspot" id="hs-signal"     data-station="signal"     aria-label="The Signal">7</button>
+  </div>
+</section>
+
+<div class="map-key">
+  <div class="map-key-title">Map Key</div>
+  <div class="map-key-item"><span class="key-glyph">◈</span>Knowledge</div>
+  <div class="map-key-item"><span class="key-glyph">✦</span>Creation</div>
+  <div class="map-key-item"><span class="key-glyph">◉</span>Collaboration</div>
+  <div class="map-key-item"><span class="key-glyph">⬡</span>Experimentation</div>
+  <div class="map-key-item"><span class="key-glyph">✺</span>Connection</div>
+</div>
+
+<div class="yah">
+  <div class="yah-title">You Are Here</div>
+  <div class="yah-pin">◉</div>
+  <div class="yah-text">Every step you take shapes the world.<br>Every connection amplifies the signal.</div>
+</div>
+
+<!-- Detail modal -->
+<div class="detail-overlay" id="overlay"></div>
+<div class="detail" id="detail">
+  <button class="detail-close" id="closeBtn" aria-label="Close">×</button>
+  <div class="detail-num" id="dNum">1</div>
+  <div class="detail-name" id="dName">The Door</div>
+  <p class="detail-tagline" id="dTagline">Every journey begins with a choice.</p>
+  <p class="detail-body" id="dBody">Loading…</p>
+</div>
+
+<script>
+  // === Station data ===
+  const stations = {
+    door: {
+      n: 1, name: 'The Door',
+      tagline: 'Every journey begins with a choice. Step through. Everything changes.',
+      body: 'The threshold between curiosity and commitment. Possibility crystallizes into intention. You are not yet a builder, a researcher, or a collaborator — you are simply someone who decided to walk forward. That choice is the most powerful part of the entire journey.'
+    },
+    skill: {
+      n: 2, name: 'The Skill Realm',
+      tagline: 'Nurture knowledge. Grow capabilities. Unlock potential.',
+      body: 'A grove of living knowledge — every leaf a concept, every root a fundamental. Here you sharpen the tools of thought: math, code, language, design. Mastery compounds. Curiosity is the only currency.'
+    },
+    build: {
+      n: 3, name: 'The Build Lab',
+      tagline: 'Design. Engineer. Prototype. Iterate. Build the future.',
+      body: 'The forge where ideas take shape. Models train, prototypes fail and try again, screens hum through the night. This is where you stop consuming and start producing. The build is the lesson; the lesson is the build.'
+    },
+    research: {
+      n: 4, name: 'The Research Tower',
+      tagline: 'Seek truth. Decode complexity. Expand the frontier of understanding.',
+      body: 'A spire of crystal and signal, reaching past what is known. Research is patience disguised as ambition — asking the question no one has asked, sitting with not-knowing long enough for an answer to emerge.'
+    },
+    agency: {
+      n: 5, name: 'The Agency Floor',
+      tagline: 'Collaborate. Orchestrate. Deploy intelligent AI systems.',
+      body: 'A living city of agents, humans, and systems aligned around shared goals. Individual capability becomes collective momentum. The work scales because the work is shared.'
+    },
+    playground: {
+      n: 6, name: 'The Playground',
+      tagline: 'Experiment. Imagine. Play. Break. Create. Magic happens here.',
+      body: 'The realm without consequence — where ideas can be wrong, weird, half-formed, recombinant. Most breakthroughs are born from play. Protect this space. Return to it often.'
+    },
+    signal: {
+      n: 7, name: 'The Signal',
+      tagline: "Let's create — together. Build the future.",
+      body: 'The journey is not solitary. Whatever you make, send a signal back into the universe — a project, a paper, a kindness, a question. That is how the map gets bigger. One Universe. Infinite Possibilities. Your Impact.'
+    },
+  };
+
+  const detail = document.getElementById('detail');
+  const overlay = document.getElementById('overlay');
+  const dNum = document.getElementById('dNum');
+  const dName = document.getElementById('dName');
+  const dTagline = document.getElementById('dTagline');
+  const dBody = document.getElementById('dBody');
+
+  function openStation(key) {
+    const s = stations[key];
+    if (!s) return;
+    dNum.textContent = s.n;
+    dName.textContent = s.name;
+    dTagline.textContent = s.tagline;
+    dBody.textContent = s.body;
+    detail.classList.add('open');
+    overlay.classList.add('open');
+  }
+
+  function closeStation() {
+    detail.classList.remove('open');
+    overlay.classList.remove('open');
+  }
+
+  document.querySelectorAll('.hotspot').forEach(el => {
+    el.addEventListener('click', () => openStation(el.dataset.station));
+  });
+
+  document.getElementById('closeBtn').addEventListener('click', closeStation);
+  overlay.addEventListener('click', closeStation);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeStation(); });
+
+  // === Starfield ===
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.3 + 0.2,
+      a: Math.random() * 0.6 + 0.2,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 1.5 + 0.4,
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const t = performance.now() * 0.001;
+    for (const s of stars) {
+      const tw = (Math.sin(t * s.speed + s.phase) + 1) / 2;
+      ctx.globalAlpha = s.a * (0.3 + tw * 0.7);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+</script>
+
+</body>
+</html>
