@@ -140,7 +140,7 @@ export default function AuthPage() {
           <p className="text-on-surface-variant text-xs leading-relaxed mb-8">
             {isConfirm
               ? "Click the link in that email to activate your account and sign in."
-              : "Click the link to sign in instantly — no password needed."}
+              : "Click the link to sign in instantly. No password needed."}
           </p>
           <div className="space-y-3">
             <button

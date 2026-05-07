@@ -167,7 +167,7 @@ export default async function DashboardPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-3 text-xs text-on-surface-variant">
-                        <span className="capitalize truncate max-w-[120px]">{c.payment_type || "—"}</span>
+                        <span className="capitalize truncate max-w-[120px]">{c.payment_type || "No type set"}</span>
                         <span>·</span>
                         <span className={isPast ? "text-error font-medium" : isThisWeek ? "text-primary font-medium" : ""}>
                           {isPast ? "Overdue " : isThisWeek ? "Due " : "Due "}

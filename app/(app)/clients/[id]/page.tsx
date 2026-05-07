@@ -227,7 +227,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
               </div>
               <div>
                 <p className="font-bold text-sm text-on-surface">Fully paid up</p>
-                <p className="text-xs text-on-surface-variant mt-0.5">No upcoming payments — this client&apos;s balance is cleared.</p>
+                <p className="text-xs text-on-surface-variant mt-0.5">No upcoming payments. This client&apos;s balance is cleared.</p>
               </div>
             </div>
           ) : (

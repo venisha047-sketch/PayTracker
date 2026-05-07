@@ -290,7 +290,7 @@ export default function ClientsPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-on-surface truncate">{c.name}</p>
-                      <p className="text-xs text-on-surface-variant truncate capitalize">{c.payment_type || "—"}</p>
+                      <p className="text-xs text-on-surface-variant truncate capitalize">{c.payment_type || "No type set"}</p>
                     </div>
                   </div>
 
