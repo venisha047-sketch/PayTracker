@@ -17,7 +17,9 @@
       "Bash(find /tmp /var/folders -name \"*.png\" -mmin -5 2>/dev/null | head -10; ls -lt ~/Downloads 2>/dev/null | head -10)",
       "Bash(find ~/.claude -name \"*.png\" -mmin -10 2>/dev/null; find /var/folders -name \"*.png\" -mmin -10 2>/dev/null | head -5; find /tmp -name \"*.png\" -mmin -10 2>/dev/null | head -5)",
       "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" \"/Users/venishatrivedi/Downloads/WEBSITE PORTFOLIO/assets/landing.png\")",
-      "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" /Users/venishatrivedi/PayTrack/portfolio-preview/assets/landing.png)"
+      "Bash(cp \"/Users/venishatrivedi/Downloads/generated-image \\(21\\).png\" /Users/venishatrivedi/PayTrack/portfolio-preview/assets/landing.png)",
+      "Bash(npx vercel *)",
+      "Bash(npm run *)"
     ]
   }
 }

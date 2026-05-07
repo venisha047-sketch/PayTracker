@@ -302,7 +302,11 @@
     padding: 4rem 2rem;
     overflow: hidden;
     isolation: isolate;
+    background: #03040f;
   }
+
+  .station .station-bg { z-index: 0; }
+  .station .station-inner { position: relative; z-index: 1; }
 
   /* Each station gets a portion of zones.png as immersive background.
      zones.png is roughly a 3x3 grid:
