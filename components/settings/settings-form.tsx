@@ -25,6 +25,12 @@ export function SettingsForm({
   const [toast, setToast] = useState("");
   const [clearingData, setClearingData] = useState(false);
 
+  const [pwForm, setPwForm] = useState({ current: "", next: "", confirm: "" });
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState("");
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNext, setShowNext] = useState(false);
+
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(""), 3000);
@@ -49,6 +55,22 @@ export function SettingsForm({
     setClearingData(false);
     showToast("Sample data removed.");
     router.refresh();
+  }
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwError("");
+    if (pwForm.next.length < 6) { setPwError("New password must be at least 6 characters."); return; }
+    if (pwForm.next !== pwForm.confirm) { setPwError("Passwords do not match."); return; }
+    setPwSaving(true);
+    // Re-authenticate with current password first
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: pwForm.current });
+    if (signInError) { setPwError("Current password is incorrect."); setPwSaving(false); return; }
+    const { error } = await supabase.auth.updateUser({ password: pwForm.next });
+    setPwSaving(false);
+    if (error) { setPwError(error.message); return; }
+    setPwForm({ current: "", next: "", confirm: "" });
+    showToast("Password updated successfully!");
   }
 
   async function signOut() {
@@ -137,6 +159,81 @@ export function SettingsForm({
           {clearingData ? "Removing..." : "Clear sample data"}
         </button>
       </div>
+
+      {/* Change password */}
+      <form onSubmit={changePassword} className="bg-surface-container-lowest p-6 rounded-2xl space-y-4">
+        <div>
+          <h4 className="font-bold text-sm text-on-surface mb-0.5">Change password</h4>
+          <p className="text-xs text-on-surface-variant">Enter your current password, then choose a new one.</p>
+        </div>
+
+        {/* Current password */}
+        <div>
+          <label className="text-xs text-on-surface-variant block mb-1.5">Current password</label>
+          <div className="relative">
+            <input
+              type={showCurrent ? "text" : "password"}
+              value={pwForm.current}
+              onChange={(e) => setPwForm((p) => ({ ...p, current: e.target.value }))}
+              placeholder="Your current password"
+              required
+              className="w-full bg-surface-container-low rounded-xl px-4 pr-12 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <button type="button" onClick={() => setShowCurrent((v) => !v)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors">
+              <span className="material-symbols-outlined text-lg">{showCurrent ? "visibility_off" : "visibility"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* New password */}
+        <div>
+          <label className="text-xs text-on-surface-variant block mb-1.5">New password</label>
+          <div className="relative">
+            <input
+              type={showNext ? "text" : "password"}
+              value={pwForm.next}
+              onChange={(e) => setPwForm((p) => ({ ...p, next: e.target.value }))}
+              placeholder="Min. 6 characters"
+              required
+              minLength={6}
+              className="w-full bg-surface-container-low rounded-xl px-4 pr-12 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <button type="button" onClick={() => setShowNext((v) => !v)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors">
+              <span className="material-symbols-outlined text-lg">{showNext ? "visibility_off" : "visibility"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Confirm new password */}
+        <div>
+          <label className="text-xs text-on-surface-variant block mb-1.5">Confirm new password</label>
+          <input
+            type="password"
+            value={pwForm.confirm}
+            onChange={(e) => setPwForm((p) => ({ ...p, confirm: e.target.value }))}
+            placeholder="Repeat new password"
+            required
+            className="w-full bg-surface-container-low rounded-xl px-4 py-2.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
+          />
+        </div>
+
+        {pwError && (
+          <div className="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-error text-sm mt-0.5">error</span>
+            <p className="text-sm">{pwError}</p>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={pwSaving}
+          className="w-full bg-primary text-on-primary py-3 rounded-2xl font-medium text-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60"
+        >
+          {pwSaving ? "Updating..." : "Update password"}
+        </button>
+      </form>
 
       {/* Sign out */}
       <div className="bg-surface-container-lowest p-6 rounded-2xl">

@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isAuthPage = request.nextUrl.pathname.startsWith("/auth");
-  const isPublic = isAuthPage || request.nextUrl.pathname === "/";
+  const isPublic = isAuthPage || request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/auth/reset");
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

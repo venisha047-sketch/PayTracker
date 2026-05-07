@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 
 type Mode = "signin" | "signup";
 type AuthMethod = "password" | "magic";
-type Screen = "form" | "check-email" | "confirm-signup";
+type Screen = "form" | "check-email" | "confirm-signup" | "forgot-password" | "reset-sent";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -22,6 +22,9 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -115,6 +118,89 @@ export default function AuthPage() {
     setEmail("");
     setPassword("");
     setBusinessName("");
+  }
+
+  async function handleResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setResetError("");
+    setResetLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+      redirectTo: `${window.location.origin}/auth/reset`,
+    });
+    setResetLoading(false);
+    if (error) { setResetError(error.message); return; }
+    setScreen("reset-sent");
+  }
+
+  // ── Forgot password screen ──
+  if (screen === "forgot-password") {
+    return (
+      <main className="min-h-screen bg-surface flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <button onClick={() => { setScreen("form"); setResetError(""); setResetEmail(""); }}
+            className="flex items-center gap-1 text-on-surface-variant text-sm mb-8 hover:text-primary transition-colors">
+            <span className="material-symbols-outlined text-sm">arrow_back</span>
+            Back to sign in
+          </button>
+          <div className="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center mb-6">
+            <span className="material-symbols-outlined text-primary text-3xl">lock_reset</span>
+          </div>
+          <h2 className="font-headline text-3xl text-on-surface mb-2">Reset password</h2>
+          <p className="text-on-surface-variant text-sm leading-relaxed mb-8">
+            Enter the email you signed up with and we&apos;ll send a reset link.
+          </p>
+          <form onSubmit={handleResetPassword} className="space-y-4">
+            <div>
+              <label className="text-xs font-medium text-on-surface-variant block mb-1.5">Email address</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">mail</span>
+                <input
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  className="w-full bg-surface-container-low rounded-xl pl-10 pr-4 py-3.5 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-on-surface-variant/40 transition-all"
+                />
+              </div>
+            </div>
+            {resetError && (
+              <div className="bg-error-container text-on-error-container px-4 py-3 rounded-xl flex items-start gap-2.5">
+                <span className="material-symbols-outlined text-error text-sm mt-0.5">error</span>
+                <p className="text-sm">{resetError}</p>
+              </div>
+            )}
+            <button type="submit" disabled={resetLoading}
+              className="w-full bg-primary text-on-primary py-4 rounded-2xl font-semibold text-sm hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60">
+              {resetLoading ? "Sending..." : "Send reset link"}
+            </button>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
+  // ── Reset link sent screen ──
+  if (screen === "reset-sent") {
+    return (
+      <main className="min-h-screen bg-surface flex items-center justify-center p-6">
+        <div className="w-full max-w-sm text-center">
+          <div className="w-20 h-20 bg-primary-fixed rounded-full flex items-center justify-center mx-auto mb-8">
+            <span className="material-symbols-outlined text-primary text-4xl">mark_email_read</span>
+          </div>
+          <h2 className="font-headline text-3xl text-on-surface mb-3">Check your inbox</h2>
+          <p className="text-on-surface-variant text-sm leading-relaxed mb-2">We sent a password reset link to</p>
+          <p className="font-bold text-on-surface text-sm mb-6">{resetEmail}</p>
+          <p className="text-on-surface-variant text-xs leading-relaxed mb-8">
+            Click the link in that email to set a new password. Check your spam folder if it does not arrive.
+          </p>
+          <button onClick={() => { setScreen("form"); setResetEmail(""); }}
+            className="w-full bg-primary text-on-primary py-3 rounded-2xl font-medium text-sm hover:opacity-90 transition-all">
+            Back to sign in
+          </button>
+        </div>
+      </main>
+    );
   }
 
   // ── Check email screen (magic link or signup confirmation) ──
@@ -278,7 +364,12 @@ export default function AuthPage() {
               <div>
                 <div className="flex justify-between items-center mb-1.5">
                   <label className="text-xs font-medium text-on-surface-variant">Password</label>
-                  {mode === "signin" && (
+                  {mode === "signin" ? (
+                    <button type="button" onClick={() => { setScreen("forgot-password"); setResetEmail(email); }}
+                      className="text-xs text-primary hover:underline underline-offset-2">
+                      Forgot password?
+                    </button>
+                  ) : (
                     <span className="text-xs text-on-surface-variant/60">Min. 6 characters</span>
                   )}
                 </div>
