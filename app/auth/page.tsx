@@ -174,26 +174,7 @@ export default function AuthPage() {
           <p className="font-headline text-5xl text-on-primary leading-[1.15] mb-6">
             Know who owes you.<br />Know when it&apos;s due.
           </p>
-          <p className="text-on-primary/60 text-base leading-relaxed mb-12">
-            PayTrack gives freelancers a calm, clear view of outstanding payments — no spreadsheets, no chasing.
-          </p>
-
-          {/* Feature list */}
-          {[
-            { icon: "account_balance_wallet", text: "Track all client balances at a glance" },
-            { icon: "notifications_active", text: "See who's overdue instantly" },
-            { icon: "bar_chart", text: "Monthly income summaries" },
-          ].map((f) => (
-            <div key={f.icon} className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-outlined text-on-primary text-sm">{f.icon}</span>
-              </div>
-              <p className="text-on-primary/80 text-sm">{f.text}</p>
-            </div>
-          ))}
         </div>
-
-        <p className="text-on-primary/30 text-xs relative z-10">PayTrack · Built for freelancers</p>
       </div>
 
       {/* ── Right form panel ── */}
