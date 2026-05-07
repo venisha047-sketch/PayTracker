@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { LogPaymentModal } from "@/components/payments/log-payment-modal";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
@@ -24,6 +25,19 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [logModalOpen, setLogModalOpen] = useState(false);
+
+  // Sign out on tab/browser close if "stay logged in" was not checked
+  useEffect(() => {
+    const stay = localStorage.getItem("paytrack_stay_logged_in");
+    if (stay === "0") {
+      const handleUnload = async () => {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+      };
+      window.addEventListener("beforeunload", handleUnload);
+      return () => window.removeEventListener("beforeunload", handleUnload);
+    }
+  }, []);
 
   const currentNav = NAV_ITEMS.find((n) => pathname.startsWith(n.href));
   const pageTitle = currentNav?.label || "Dashboard";

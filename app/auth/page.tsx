@@ -22,6 +22,7 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [stayLoggedIn, setStayLoggedIn] = useState(true);
   const [resetEmail, setResetEmail] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const [resetError, setResetError] = useState("");
@@ -68,6 +69,8 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        // Store stay-logged-in preference so app shell can act on it
+        localStorage.setItem("paytrack_stay_logged_in", stayLoggedIn ? "1" : "0");
         router.push("/dashboard");
         router.refresh();
       }
@@ -415,6 +418,22 @@ export default function AuthPage() {
                   We&apos;ll email you a one-time sign-in link. No password needed.
                 </p>
               </div>
+            )}
+
+            {/* Stay logged in — only on sign-in with password */}
+            {mode === "signin" && authMethod === "password" && (
+              <button
+                type="button"
+                onClick={() => setStayLoggedIn((v) => !v)}
+                className="flex items-center gap-3 w-full group"
+              >
+                <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+                  stayLoggedIn ? "bg-primary border-primary" : "border-outline-variant group-hover:border-primary/50"
+                }`}>
+                  {stayLoggedIn && <span className="material-symbols-outlined text-on-primary text-sm" style={{ fontVariationSettings: "'FILL' 1, 'wght' 700" }}>check</span>}
+                </div>
+                <span className="text-sm text-on-surface-variant group-hover:text-on-surface transition-colors">Stay logged in</span>
+              </button>
             )}
 
             {error && (
