@@ -37,7 +37,8 @@ export default async function SummaryPage() {
   const { data: clients } = await supabase
     .from("clients")
     .select("total_amount, start_date, payments(amount)")
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+    .eq("archived", false);
 
   // Aggregate per month
   const chartData = months.map((m) => {

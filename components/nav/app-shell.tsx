@@ -30,12 +30,15 @@ export function AppShell({
   useEffect(() => {
     const stay = localStorage.getItem("paytrack_stay_logged_in");
     if (stay === "0") {
-      const handleUnload = async () => {
+      const handleUnload = () => {
+        // Use sendBeacon so the request fires before the page unloads
+        // (async signOut won't complete in a beforeunload handler)
         const supabase = createClient();
-        await supabase.auth.signOut();
+        supabase.auth.signOut().catch(() => {});
+        navigator.sendBeacon("/api/signout");
       };
-      window.addEventListener("beforeunload", handleUnload);
-      return () => window.removeEventListener("beforeunload", handleUnload);
+      window.addEventListener("pagehide", handleUnload);
+      return () => window.removeEventListener("pagehide", handleUnload);
     }
   }, []);
 
@@ -54,7 +57,7 @@ export function AppShell({
             </div>
             <div>
               <p className="text-sm font-bold text-on-surface truncate max-w-[140px]">{businessName}</p>
-              <p className="text-[10px] text-on-surface-variant tracking-widest uppercase">Freelance Atelier</p>
+              <p className="text-[10px] text-on-surface-variant tracking-widest uppercase">My Account</p>
             </div>
           </div>
         </div>
@@ -143,7 +146,7 @@ export function AppShell({
         <LogPaymentModal
           currency={currency}
           onClose={() => setLogModalOpen(false)}
-          onSuccess={() => { setLogModalOpen(false); window.location.reload(); }}
+          onSuccess={() => { setLogModalOpen(false); window.location.href = window.location.href; }}
         />
       )}
     </div>

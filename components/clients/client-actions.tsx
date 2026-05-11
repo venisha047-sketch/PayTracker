@@ -22,9 +22,15 @@ export function ClientActions({
   async function archive() {
     if (!confirm("Archive this client? They won't appear in your active list.")) return;
     setArchiving(true);
-    const supabase = createClient();
-    await supabase.from("clients").update({ archived: true }).eq("id", clientId);
-    router.push("/clients");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("clients").update({ archived: true }).eq("id", clientId);
+      if (error) throw error;
+      router.push("/clients");
+    } catch {
+      alert("Failed to archive client. Please try again.");
+      setArchiving(false);
+    }
   }
 
   return (

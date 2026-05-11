@@ -16,7 +16,6 @@ export function LogPaymentModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const supabase = createClient();
   const [clients, setClients] = useState<Client[]>([]);
   const [form, setForm] = useState({
     client_id: prefilledClientId || "",
@@ -31,6 +30,7 @@ export function LogPaymentModal({
 
   useEffect(() => {
     async function loadClients() {
+      const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const { data } = await supabase
@@ -53,6 +53,7 @@ export function LogPaymentModal({
     setError("");
     setLoading(true);
     try {
+      const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase.from("payments").insert({

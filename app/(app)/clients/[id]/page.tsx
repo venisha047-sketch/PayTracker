@@ -65,7 +65,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
                 <p className="text-on-surface-variant text-sm">{client.email}</p>
               )}
               <p className="text-on-surface-variant text-xs capitalize mt-0.5">
-                {client.payment_type.replace(/_/g, " ")}
+                {(client.payment_type || "").replace(/_/g, " ") || "No type set"}
               </p>
             </div>
           </div>

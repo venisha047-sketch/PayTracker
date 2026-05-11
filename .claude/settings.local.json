@@ -23,7 +23,9 @@
       "Bash(npm show *)",
       "Bash(node -e \"const v=JSON.parse\\(require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\)\\); const filtered=v.filter\\(x=>x.startsWith\\('15.'\\)\\); console.log\\(filtered.slice\\(-10\\).join\\('\\\\n'\\)\\)\")",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "mcp__a9a5e8a6-3022-4fd9-9b04-7854d9dc383d__execute_sql",
+      "mcp__a9a5e8a6-3022-4fd9-9b04-7854d9dc383d__apply_migration"
     ]
   }
 }
