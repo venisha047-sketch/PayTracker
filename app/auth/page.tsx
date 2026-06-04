@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 type Mode = "signin" | "signup";
-type AuthMethod = "password" | "magic";
+type AuthMethod = "password";
 type Screen = "form" | "check-email" | "confirm-signup" | "forgot-password" | "reset-sent";
 
 export default function AuthPage() {
@@ -33,38 +33,24 @@ export default function AuthPage() {
     setLoading(true);
 
     try {
-      if (authMethod === "magic") {
-        const { error } = await supabase.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      if (mode === "signup") {
+        const signupResponse = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, businessName }),
         });
-        if (error) throw error;
-        setScreen("check-email");
 
-      } else if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
-        });
-        if (error) throw error;
-
-        // If session exists → email confirmation is OFF → go straight to dashboard
-        if (data.session) {
-          if (data.user) {
-            await supabase.from("profiles").upsert({
-              id: data.user.id,
-              email,
-              business_name: businessName || "",
-            });
-            await seedSampleData(data.user.id);
-          }
-          router.push("/dashboard");
-          router.refresh();
-        } else {
-          // Email confirmation is ON → show check-email screen
-          setScreen("confirm-signup");
+        const signupResult = await signupResponse.json();
+        if (!signupResponse.ok) {
+          throw new Error(signupResult.error || "Could not create account. Please try again.");
         }
+
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        localStorage.setItem("paytrack_stay_logged_in", "1");
+        router.push("/dashboard");
+        router.refresh();
 
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -216,7 +202,7 @@ export default function AuthPage() {
     );
   }
 
-  // ── Check email screen (magic link or signup confirmation) ──
+  // ── Check email screen ──
   if (screen === "check-email" || screen === "confirm-signup") {
     const isConfirm = screen === "confirm-signup";
     return (
@@ -316,27 +302,6 @@ export default function AuthPage() {
             </p>
           </div>
 
-          {/* Auth method pills */}
-          <div className="flex gap-2 mb-6">
-            {(["password", "magic"] as AuthMethod[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setAuthMethod(m)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
-                  authMethod === m
-                    ? "bg-primary text-on-primary border-primary"
-                    : "border-outline-variant text-on-surface-variant hover:border-primary/40"
-                }`}
-              >
-                <span className="material-symbols-outlined text-sm">
-                  {m === "password" ? "lock" : "magic_button"}
-                </span>
-                {m === "password" ? "Password" : "Magic link"}
-              </button>
-            ))}
-          </div>
-
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "signup" && (
@@ -411,15 +376,6 @@ export default function AuthPage() {
               </div>
             )}
 
-            {authMethod === "magic" && (
-              <div className="bg-surface-container-low rounded-xl px-4 py-3 flex items-start gap-3">
-                <span className="material-symbols-outlined text-primary text-lg mt-0.5">info</span>
-                <p className="text-xs text-on-surface-variant leading-relaxed">
-                  We&apos;ll email you a one-time sign-in link. No password needed.
-                </p>
-              </div>
-            )}
-
             {/* Stay logged in — only on sign-in with password */}
             {mode === "signin" && authMethod === "password" && (
               <button
@@ -456,8 +412,6 @@ export default function AuthPage() {
                   </svg>
                   {mode === "signup" ? "Creating account..." : "Signing in..."}
                 </>
-              ) : authMethod === "magic" ? (
-                "Send magic link →"
               ) : mode === "signin" ? (
                 "Sign in →"
               ) : (
