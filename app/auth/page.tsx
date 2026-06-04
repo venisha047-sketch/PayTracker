@@ -34,19 +34,29 @@ export default function AuthPage() {
 
     try {
       if (mode === "signup") {
-        const signupResponse = await fetch("/api/auth/signup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, businessName }),
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { business_name: businessName || "" } },
         });
 
-        const signupResult = await signupResponse.json();
-        if (!signupResponse.ok) {
-          throw new Error(signupResult.error || "Could not create account. Please try again.");
+        if (signUpError) throw signUpError;
+        if (!data.user) throw new Error("Could not create account. Please try again.");
+
+        // Email confirmation required — show confirmation screen
+        if (!data.session) {
+          setScreen("confirm-signup");
+          return;
         }
 
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        // No confirmation needed — create profile and seed data, then redirect
+        await supabase.from("profiles").upsert({
+          id: data.user.id,
+          email,
+          business_name: businessName || "",
+          currency: "USD",
+        });
+        await seedSampleData(data.user.id);
 
         localStorage.setItem("paytrack_stay_logged_in", "1");
         router.push("/dashboard");
@@ -116,7 +126,7 @@ export default function AuthPage() {
     setResetError("");
     setResetLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
-      redirectTo: `${window.location.origin}/auth/reset`,
+      redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset`,
     });
     setResetLoading(false);
     if (error) {

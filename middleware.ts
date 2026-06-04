@@ -29,8 +29,18 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthPage = request.nextUrl.pathname.startsWith("/auth");
-  const isPublic = isAuthPage || request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/auth/reset");
+  const pathname = request.nextUrl.pathname;
+  const isAuthCallback = pathname.startsWith("/auth/callback");
+  const isAuthReset = pathname.startsWith("/auth/reset");
+  // Only the plain /auth sign-in page should redirect logged-in users away
+  const isAuthSignInPage = pathname === "/auth";
+  const isUniverse = pathname.startsWith("/universe");
+  const isPlaygroundApi = pathname.startsWith("/api/playground");
+  const isPublic =
+    pathname.startsWith("/auth") ||
+    pathname === "/" ||
+    isUniverse ||
+    isPlaygroundApi;
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
@@ -38,7 +48,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && isAuthPage) {
+  // Only redirect logged-in users away from the sign-in page itself,
+  // not from /auth/callback (code exchange) or /auth/reset (password update)
+  if (user && isAuthSignInPage && !isAuthCallback && !isAuthReset) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
