@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/nav/app-shell";
 
@@ -13,8 +12,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         .eq("id", user.id)
         .maybeSingle()
     : { data: null };
-
-  if (user && !profile) redirect("/auth");
 
   return (
     <AppShell
