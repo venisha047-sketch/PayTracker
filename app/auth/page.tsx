@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type Mode = "signin" | "signup";
 type AuthMethod = "password";
@@ -33,11 +34,20 @@ export default function AuthPage() {
     setLoading(true);
 
     try {
+      const authEmail = email.trim();
+
+      if (!authEmail) {
+        throw new Error("Email is required.");
+      }
+
       if (mode === "signup") {
         const { data, error: signUpError } = await supabase.auth.signUp({
-          email,
+          email: authEmail,
           password,
-          options: { data: { business_name: businessName || "" } },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+            data: { business_name: businessName.trim() },
+          },
         });
 
         if (signUpError) throw signUpError;
@@ -52,8 +62,8 @@ export default function AuthPage() {
         // No confirmation needed — create profile and seed data, then redirect
         await supabase.from("profiles").upsert({
           id: data.user.id,
-          email,
-          business_name: businessName || "",
+          email: authEmail,
+          business_name: businessName.trim(),
           currency: "USD",
         });
         await seedSampleData(data.user.id);
@@ -63,7 +73,7 @@ export default function AuthPage() {
         router.refresh();
 
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: authEmail, password });
         if (error) throw error;
         // Store stay-logged-in preference so app shell can act on it
         localStorage.setItem("paytrack_stay_logged_in", stayLoggedIn ? "1" : "0");
@@ -125,7 +135,15 @@ export default function AuthPage() {
     e.preventDefault();
     setResetError("");
     setResetLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+
+    const normalizedResetEmail = resetEmail.trim();
+    if (!normalizedResetEmail) {
+      setResetError("Email is required.");
+      setResetLoading(false);
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizedResetEmail, {
       redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset`,
     });
     setResetLoading(false);
@@ -307,8 +325,8 @@ export default function AuthPage() {
             </h2>
             <p className="text-on-surface-variant text-sm mt-1.5">
               {mode === "signin"
-                ? "Sign in to access your payment dashboard."
-                : "Create your account and start tracking in minutes."}
+                ? "Sign in to save your ledger and sync across devices."
+                : "Create your account to save your guest ledger to cloud."}
             </p>
           </div>
 
@@ -431,10 +449,15 @@ export default function AuthPage() {
           </form>
 
           {/* Footer note */}
+          <div className="mt-5 text-center">
+            <Link href="/dashboard" className="text-xs font-medium text-on-surface-variant hover:text-primary transition-colors">
+              Continue in guest mode
+            </Link>
+          </div>
+
           {mode === "signup" && (
             <p className="text-center text-xs text-on-surface-variant mt-5 leading-relaxed">
-              Your account comes with 3 sample clients so your dashboard isn&apos;t empty on day one.
-              Remove them anytime from Settings.
+              We&apos;ll move your guest clients and payments into your account after you sign in.
             </p>
           )}
         </div>

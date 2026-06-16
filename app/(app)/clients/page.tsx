@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatCurrency, formatDate, getStatus, STATUS_CONFIG } from "@/lib/utils";
+import { readGuestLedger } from "@/lib/guest-ledger";
 import { ClientListSkeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
@@ -13,6 +14,7 @@ type Client = {
   email: string | null;
   payment_type: string;
   total_amount: number;
+  currency: string;
   next_due_date: string;
   start_date: string;
   notes: string | null;
@@ -39,10 +41,36 @@ export default function ClientsPage() {
   const [sortAsc, setSortAsc] = useState(true);
 
   useEffect(() => {
+    function loadGuestLedger() {
+      const ledger = readGuestLedger();
+      setCurrency(ledger.profile.currency || "USD");
+      setClients(
+        ledger.clients
+          .filter((client) => !client.archived)
+          .map((client) => {
+            const payments = ledger.payments.filter((payment) => payment.client_id === client.id);
+            const collected = payments.reduce((sum, payment) => sum + Number(payment.amount), 0);
+            return {
+              ...client,
+              payments,
+              total_amount: Number(client.total_amount),
+              currency: client.currency || ledger.profile.currency || "USD",
+              collected,
+              balance: Number(client.total_amount) - collected,
+              status: getStatus(Number(client.total_amount), collected, client.next_due_date),
+            };
+          })
+      );
+      setLoading(false);
+    }
+
     async function load() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        loadGuestLedger();
+        return;
+      }
 
       const [{ data: profile }, { data: raw }] = await Promise.all([
         supabase.from("profiles").select("currency").eq("id", user.id).single(),
@@ -56,6 +84,7 @@ export default function ClientsPage() {
           return {
             ...c,
             total_amount: Number(c.total_amount),
+            currency: (c.currency as string) || (profile?.currency as string) || "USD",
             collected,
             balance: Number(c.total_amount) - collected,
             status: getStatus(Number(c.total_amount), collected, c.next_due_date),
@@ -65,6 +94,8 @@ export default function ClientsPage() {
       setLoading(false);
     }
     load();
+    window.addEventListener("paytrack:guest-ledger-updated", loadGuestLedger);
+    return () => window.removeEventListener("paytrack:guest-ledger-updated", loadGuestLedger);
   }, []);
 
   const filtered = clients
@@ -217,11 +248,11 @@ export default function ClientsPage() {
               <div className="flex justify-between items-end mb-3">
                 <div>
                   <p className="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Balance due</p>
-                  <p className="font-headline text-2xl text-primary">{formatCurrency(c.balance, currency)}</p>
+                  <p className="font-headline text-2xl text-primary">{formatCurrency(c.balance, c.currency)}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] text-on-surface-variant uppercase tracking-widest mb-1">Total</p>
-                  <p className="text-sm font-medium text-on-surface-variant">{formatCurrency(c.total_amount, currency)}</p>
+                  <p className="text-sm font-medium text-on-surface-variant">{formatCurrency(c.total_amount, c.currency)}</p>
                 </div>
               </div>
               <div className="h-1.5 bg-surface-container-low rounded-full overflow-hidden">
@@ -296,18 +327,18 @@ export default function ClientsPage() {
 
                   {/* Total */}
                   <div>
-                    <p className="text-sm font-medium text-on-surface">{formatCurrency(c.total_amount, currency)}</p>
+                    <p className="text-sm font-medium text-on-surface">{formatCurrency(c.total_amount, c.currency)}</p>
                     <div className="mt-1.5 h-1 bg-surface-container-low rounded-full overflow-hidden w-full">
                       <div className={`h-full rounded-full ${STATUS_CONFIG[c.status].dot}`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
 
                   {/* Collected */}
-                  <p className="text-sm font-medium text-on-surface">{formatCurrency(c.collected, currency)}</p>
+                  <p className="text-sm font-medium text-on-surface">{formatCurrency(c.collected, c.currency)}</p>
 
                   {/* Balance */}
                   <p className={`text-sm font-bold ${c.balance > 0 ? "text-primary" : "text-on-surface-variant"}`}>
-                    {formatCurrency(c.balance, currency)}
+                    {formatCurrency(c.balance, c.currency)}
                   </p>
 
                   {/* Due date */}

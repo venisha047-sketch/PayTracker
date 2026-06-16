@@ -83,7 +83,11 @@ language plpgsql security definer set search_path = public
 as $$
 begin
   insert into public.profiles (id, email, business_name)
-  values (new.id, coalesce(new.email, ''), '')
+  values (
+    new.id,
+    coalesce(new.email, ''),
+    coalesce(new.raw_user_meta_data ->> 'business_name', '')
+  )
   on conflict (id) do nothing;
   return new;
 end;

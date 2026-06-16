@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { saveGuestClient } from "@/lib/guest-ledger";
+
+const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "INR", "JPY", "SGD", "AED", "CHF"];
 
 type ClientData = {
   id?: string;
@@ -10,6 +13,7 @@ type ClientData = {
   email?: string | null;
   payment_type?: string;
   total_amount?: number;
+  currency?: string;
   start_date?: string;
   next_due_date?: string;
   notes?: string | null;
@@ -25,6 +29,7 @@ export function ClientForm({ client }: { client?: ClientData }) {
     email: client?.email || "",
     payment_type: client?.payment_type || "",
     total_amount: client?.total_amount?.toString() || "",
+    currency: client?.currency || "USD",
     start_date: client?.start_date || new Date().toISOString().split("T")[0],
     next_due_date: client?.next_due_date || "",
     notes: client?.notes || "",
@@ -43,25 +48,31 @@ export function ClientForm({ client }: { client?: ClientData }) {
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
 
       const payload = {
-        name: form.name,
+        name: form.name.trim(),
         email: form.email || null,
         payment_type: form.payment_type,
         total_amount: parseFloat(form.total_amount),
+        currency: form.currency,
         start_date: form.start_date,
         next_due_date: form.next_due_date,
         notes: form.notes || null,
-        user_id: user.id,
       };
 
+      if (!user) {
+        const id = saveGuestClient(payload, client?.id);
+        router.push(`/clients/${id}`);
+        router.refresh();
+        return;
+      }
+
       if (isEdit) {
-        const { error } = await supabase.from("clients").update(payload).eq("id", client!.id);
+        const { error } = await supabase.from("clients").update({ ...payload, user_id: user.id }).eq("id", client!.id);
         if (error) throw error;
         router.push(`/clients/${client!.id}`);
       } else {
-        const { data, error } = await supabase.from("clients").insert(payload).select().single();
+        const { data, error } = await supabase.from("clients").insert({ ...payload, user_id: user.id }).select().single();
         if (error) throw error;
         router.push(`/clients/${data.id}`);
       }
@@ -100,38 +111,43 @@ export function ClientForm({ client }: { client?: ClientData }) {
         </div>
 
         <div>
-          <label className="text-xs text-on-surface-variant block mb-1.5">Payment type *</label>
-          <input
-            type="text"
-            list="payment-type-suggestions"
+          <label className="text-xs text-on-surface-variant block mb-1.5">Payment terms *</label>
+          <select
             value={form.payment_type}
             onChange={(e) => set("payment_type", e.target.value)}
-            placeholder="e.g. Bank transfer, Cash, Card..."
             className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-on-surface-variant/50"
             required
-          />
-          <datalist id="payment-type-suggestions">
-            <option value="Bank transfer" />
-            <option value="Cash" />
-            <option value="Card" />
-            <option value="PayPal" />
-            <option value="Cheque" />
-            <option value="Crypto" />
-          </datalist>
+          >
+            <option value="">Select payment terms...</option>
+            <option value="one_time">One-time project</option>
+            <option value="monthly_retainer">Monthly retainer</option>
+            <option value="milestone">Milestone based</option>
+          </select>
         </div>
 
         <div>
           <label className="text-xs text-on-surface-variant block mb-1.5">Total amount *</label>
-          <input
-            type="number"
-            value={form.total_amount}
-            onChange={(e) => set("total_amount", e.target.value)}
-            placeholder="0.00"
-            min="0"
-            step="0.01"
-            className="w-full bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
-            required
-          />
+          <div className="flex gap-2">
+            <select
+              value={form.currency}
+              onChange={(e) => set("currency", e.target.value)}
+              className="bg-surface-container-low rounded-xl px-3 py-3 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30 font-medium"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            <input
+              type="number"
+              value={form.total_amount}
+              onChange={(e) => set("total_amount", e.target.value)}
+              placeholder="0.00"
+              min="0"
+              step="0.01"
+              className="flex-1 bg-surface-container-low rounded-xl px-4 py-3 text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary/30"
+              required
+            />
+          </div>
         </div>
 
         <div>

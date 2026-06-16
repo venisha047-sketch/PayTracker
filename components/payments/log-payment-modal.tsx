@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { addGuestPayment, listGuestClients } from "@/lib/guest-ledger";
 
 type Client = { id: string; name: string };
 
@@ -32,7 +33,10 @@ export function LogPaymentModal({
     async function loadClients() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        setClients(listGuestClients().map((client) => ({ id: client.id, name: client.name })));
+        return;
+      }
       const { data } = await supabase
         .from("clients")
         .select("id, name")
@@ -55,7 +59,18 @@ export function LogPaymentModal({
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Not authenticated");
+      if (!user) {
+        addGuestPayment({
+          client_id: form.client_id,
+          amount: parseFloat(form.amount),
+          paid_on: form.paid_on,
+          method: form.method,
+          note: form.note || null,
+        });
+        setSuccess(true);
+        setTimeout(() => { onSuccess(); }, 1200);
+        return;
+      }
       const { error } = await supabase.from("payments").insert({
         client_id: form.client_id,
         user_id: user.id,

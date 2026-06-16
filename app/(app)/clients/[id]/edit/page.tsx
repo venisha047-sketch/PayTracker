@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ClientForm } from "@/components/clients/client-form";
 import { notFound } from "next/navigation";
+import { GuestEditClient } from "@/components/guest/guest-edit-client";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ export default async function EditClientPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  if (!user) return <GuestEditClient clientId={id} />;
 
   const { data: client } = await supabase
     .from("clients")

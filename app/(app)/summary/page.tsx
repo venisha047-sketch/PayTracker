@@ -1,13 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/utils";
 import { MonthlyChart } from "@/components/summary/monthly-chart";
+import { GuestSummary } from "@/components/guest/guest-summary";
 
 export const dynamic = "force-dynamic";
 
 export default async function SummaryPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  if (!user) return <GuestSummary />;
 
   const { data: profile } = await supabase.from("profiles").select("currency").eq("id", user.id).single();
   const currency = profile?.currency || "USD";

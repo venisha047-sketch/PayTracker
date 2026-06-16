@@ -34,19 +34,6 @@ export async function middleware(request: NextRequest) {
   const isAuthReset = pathname.startsWith("/auth/reset");
   // Only the plain /auth sign-in page should redirect logged-in users away
   const isAuthSignInPage = pathname === "/auth";
-  const isUniverse = pathname.startsWith("/universe");
-  const isPlaygroundApi = pathname.startsWith("/api/playground");
-  const isPublic =
-    pathname.startsWith("/auth") ||
-    pathname === "/" ||
-    isUniverse ||
-    isPlaygroundApi;
-
-  if (!user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/auth";
-    return NextResponse.redirect(url);
-  }
 
   // Only redirect logged-in users away from the sign-in page itself,
   // not from /auth/callback (code exchange) or /auth/reset (password update)

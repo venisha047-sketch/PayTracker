@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { LogPaymentModal } from "@/components/payments/log-payment-modal";
+import { archiveGuestClient } from "@/lib/guest-ledger";
 
 export function ClientActions({
   clientId,
@@ -24,6 +25,12 @@ export function ClientActions({
     setArchiving(true);
     try {
       const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        archiveGuestClient(clientId);
+        router.push("/clients");
+        return;
+      }
       const { error } = await supabase.from("clients").update({ archived: true }).eq("id", clientId);
       if (error) throw error;
       router.push("/clients");

@@ -2,13 +2,14 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate, formatDateShort, getStatus } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
+import { GuestDashboard } from "@/components/guest/guest-dashboard";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  if (!user) return <GuestDashboard />;
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -65,7 +66,7 @@ export default async function DashboardPage() {
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 
   return (
-    <div className="px-6 md:px-12 py-8 space-y-12 max-w-7xl">
+    <div className="px-6 md:px-12 py-8 space-y-12 w-full max-w-7xl">
 
       {/* Greeting */}
       <div className="hidden md:block -mb-4">
@@ -186,10 +187,10 @@ export default async function DashboardPage() {
                     {/* Amounts */}
                     <div className="text-right flex-shrink-0">
                       <p className={`font-bold text-sm ${c.balance > 0 ? "text-primary" : "text-on-surface-variant"}`}>
-                        {c.balance > 0 ? formatCurrency(c.balance, currency) : "Paid up"}
+                        {c.balance > 0 ? formatCurrency(c.balance, (c.currency as string) || currency) : "Paid up"}
                       </p>
                       <p className="text-[10px] text-on-surface-variant mt-0.5">
-                        of {formatCurrency(c.total_amount, currency)}
+                        of {formatCurrency(c.total_amount, (c.currency as string) || currency)}
                       </p>
                     </div>
 
@@ -245,7 +246,7 @@ export default async function DashboardPage() {
                 <h4 className="font-bold text-on-surface mb-1">{c.name}</h4>
                 <p className="text-on-surface-variant text-xs mb-4 line-clamp-1">{c.notes || "No notes"}</p>
                 <div className="flex justify-between items-end mb-2">
-                  <span className="text-2xl font-headline text-primary">{formatCurrency(c.balance, currency)}</span>
+                  <span className="text-2xl font-headline text-primary">{formatCurrency(c.balance, (c.currency as string) || currency)}</span>
                   <span className="text-[10px] text-on-surface-variant">Due {formatDateShort(c.next_due_date)}</span>
                 </div>
                 <div className="h-1 bg-surface-container-low rounded-full">

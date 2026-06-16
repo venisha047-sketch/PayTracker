@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { LogPaymentModal } from "@/components/payments/log-payment-modal";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { GuestDataSync } from "@/components/guest/guest-data-sync";
 
 const NAV_ITEMS = [
   { href: "/dashboard", icon: "dashboard", label: "Dashboard" },
@@ -18,10 +19,12 @@ export function AppShell({
   children,
   businessName,
   currency,
+  isGuest = false,
 }: {
   children: React.ReactNode;
   businessName: string;
   currency: string;
+  isGuest?: boolean;
 }) {
   const pathname = usePathname();
   const [logModalOpen, setLogModalOpen] = useState(false);
@@ -47,6 +50,8 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-surface text-on-surface flex">
+      <GuestDataSync enabled={!isGuest} />
+
       {/* Sidebar — desktop */}
       <aside className="hidden md:flex flex-col h-screen w-72 sticky top-0 overflow-y-auto bg-surface-container-low py-10 z-40">
         <div className="px-8">
@@ -57,9 +62,19 @@ export function AppShell({
             </div>
             <div>
               <p className="text-sm font-bold text-on-surface truncate max-w-[140px]">{businessName}</p>
-              <p className="text-[10px] text-on-surface-variant tracking-widest uppercase">My Account</p>
+              <p className="text-[10px] text-on-surface-variant tracking-widest uppercase">
+                {isGuest ? "Guest Mode" : "My Account"}
+              </p>
             </div>
           </div>
+          {isGuest && (
+            <Link
+              href="/auth"
+              className="block mb-8 rounded-2xl bg-primary text-on-primary px-4 py-3 text-sm font-semibold text-center hover:opacity-90 transition-all"
+            >
+              Save to cloud
+            </Link>
+          )}
         </div>
         <nav className="flex flex-col flex-1">
           {NAV_ITEMS.map((item) => {
@@ -104,6 +119,15 @@ export function AppShell({
             </p>
           </div>
           <div className="flex items-center gap-3">
+            {isGuest && (
+              <Link
+                href="/auth"
+                className="hidden sm:flex items-center gap-2 rounded-2xl bg-primary text-on-primary px-4 py-2.5 text-sm font-semibold hover:opacity-90 transition-all"
+              >
+                <span className="material-symbols-outlined text-sm">cloud_upload</span>
+                Save to cloud
+              </Link>
+            )}
             <Link href="/settings" className="p-1 rounded-full hover:bg-surface-container-low transition-colors">
               <span className="material-symbols-outlined text-on-surface text-3xl">account_circle</span>
             </Link>

@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ClientActions } from "@/components/clients/client-actions";
+import { GuestClientDetail } from "@/components/guest/guest-client-detail";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const { id } = await params;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  if (!user) return <GuestClientDetail clientId={id} />;
 
   const { data: profile } = await supabase.from("profiles").select("currency").eq("id", user.id).single();
-  const currency = profile?.currency || "USD";
+  const baseCurrency = profile?.currency || "USD";
 
   const { data: client } = await supabase
     .from("clients")
@@ -34,6 +35,7 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
   const collected = (payments || []).reduce((s, p) => s + Number(p.amount), 0);
   const balance = Number(client.total_amount) - collected;
   const status = getStatus(Number(client.total_amount), collected, client.next_due_date);
+  const currency = (client.currency as string) || baseCurrency;
 
   const progressPct = Math.min(100, (collected / Number(client.total_amount)) * 100);
 
@@ -112,7 +114,25 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
 
       {/* ── PAYMENT TIMELINE ── */}
       <div className="mt-8 space-y-8">
-        <h3 className="font-headline text-2xl text-on-surface">Payment timeline</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="font-headline text-2xl text-on-surface">Payment timeline</h3>
+          {payments && payments.length > 0 && (
+            <a
+              href={`data:text/csv;charset=utf-8,${encodeURIComponent(
+                ["Date,Amount,Currency,Method,Note"].concat(
+                  payments.map((p) =>
+                    `${p.paid_on},${p.amount},${currency},${p.method || ""},${(p.note || "").replace(/,/g, " ")}`
+                  )
+                ).join("\n")
+              )}`}
+              download={`${client.name.replace(/\s+/g, "_")}_payments.csv`}
+              className="flex items-center gap-1.5 text-xs font-medium text-on-surface-variant border border-outline-variant/30 px-3 py-1.5 rounded-xl hover:bg-surface-container-low transition-colors"
+            >
+              <span className="material-symbols-outlined text-sm">download</span>
+              Export CSV
+            </a>
+          )}
+        </div>
 
         {/* ── DUE NOW ── */}
         {balance > 0 && (
