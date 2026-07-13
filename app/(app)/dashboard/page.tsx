@@ -75,44 +75,44 @@ export default async function DashboardPage() {
       </div>
 
       {/* Summary Tiles */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-surface-container-lowest p-8 rounded-3xl hover:shadow-xl hover:shadow-on-surface/5 transition-all duration-500">
-          <div className="flex justify-between items-start mb-4">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-surface-container-lowest p-8 rounded-3xl overflow-hidden hover:shadow-xl hover:shadow-on-surface/5 transition-all duration-500">
+          <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
             <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">Outstanding</span>
-            <div className="flex items-center text-primary bg-primary-fixed px-2 py-1 rounded-lg text-[10px] font-bold">
+            <div className="flex items-center text-primary bg-primary-fixed px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap">
               <span className="material-symbols-outlined text-xs mr-1">account_balance</span>
               {enriched.filter((c) => c.balance > 0).length} invoices
             </div>
           </div>
-          <div className="font-headline text-4xl text-primary">{formatCurrency(outstanding, currency)}</div>
+          <div className="font-headline text-3xl md:text-4xl text-primary truncate">{formatCurrency(outstanding, currency)}</div>
           <div className="mt-4 h-1.5 w-full bg-surface-container-low rounded-full overflow-hidden">
             <div className="h-full bg-primary rounded-full" style={{ width: outstanding > 0 ? "65%" : "0%" }} />
           </div>
         </div>
 
-        <div className="bg-primary-container p-8 rounded-3xl hover:shadow-xl hover:shadow-primary/20 transition-all duration-500">
-          <div className="flex justify-between items-start mb-4">
+        <div className="bg-primary-container p-8 rounded-3xl overflow-hidden hover:shadow-xl hover:shadow-primary/20 transition-all duration-500">
+          <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
             <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-on-primary-container">Collected this month</span>
-            <div className="flex items-center text-on-secondary-container bg-secondary-container px-2 py-1 rounded-lg text-[10px] font-bold">
+            <div className="flex items-center text-on-secondary-container bg-secondary-container px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap">
               <span className="material-symbols-outlined text-xs mr-1">check_circle</span>
               {thisMonthPayments?.length || 0} payments
             </div>
           </div>
-          <div className="font-headline text-4xl text-on-primary-container">{formatCurrency(collectedThisMonth, currency)}</div>
+          <div className="font-headline text-3xl md:text-4xl text-on-primary-container truncate">{formatCurrency(collectedThisMonth, currency)}</div>
           <div className="mt-4 h-1.5 w-full bg-primary/20 rounded-full overflow-hidden">
             <div className="h-full bg-on-primary-container rounded-full" style={{ width: "82%" }} />
           </div>
         </div>
 
-        <div className="bg-surface-container-high p-8 rounded-3xl hover:shadow-xl hover:shadow-error/5 transition-all duration-500">
-          <div className="flex justify-between items-start mb-4">
+        <div className="bg-surface-container-high p-8 rounded-3xl overflow-hidden hover:shadow-xl hover:shadow-error/5 transition-all duration-500">
+          <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
             <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-error">Overdue</span>
-            <div className="flex items-center text-on-error-container bg-error-container px-2 py-1 rounded-lg text-[10px] font-bold">
+            <div className="flex items-center text-on-error-container bg-error-container px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap">
               <span className="material-symbols-outlined text-xs mr-1">warning</span>
               {enriched.filter((c) => c.status === "overdue").length} clients
             </div>
           </div>
-          <div className="font-headline text-4xl text-on-surface-variant">{formatCurrency(overdue, currency)}</div>
+          <div className="font-headline text-3xl md:text-4xl text-on-surface-variant truncate">{formatCurrency(overdue, currency)}</div>
           <div className="mt-4 h-1.5 w-full bg-surface/50 rounded-full overflow-hidden">
             <div className="h-full bg-error rounded-full" style={{ width: overdue > 0 ? "40%" : "0%" }} />
           </div>
