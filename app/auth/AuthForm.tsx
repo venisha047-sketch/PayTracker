@@ -7,7 +7,7 @@ import Link from "next/link";
 
 type Mode = "signin" | "signup";
 type AuthMethod = "password";
-type Screen = "form" | "check-email" | "confirm-signup" | "forgot-password" | "reset-sent";
+type Screen = "form" | "forgot-password" | "reset-sent";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -188,47 +188,6 @@ export default function AuthPage() {
             className="w-full bg-primary text-on-primary py-3 rounded-2xl font-medium text-sm hover:opacity-90 transition-all">
             Back to sign in
           </button>
-        </div>
-      </main>
-    );
-  }
-
-  // ── Check email screen ──
-  if (screen === "check-email" || screen === "confirm-signup") {
-    const isConfirm = screen === "confirm-signup";
-    return (
-      <main className="min-h-screen bg-surface flex items-center justify-center p-6">
-        <div className="w-full max-w-sm text-center">
-          <div className="w-20 h-20 bg-primary-fixed rounded-full flex items-center justify-center mx-auto mb-8">
-            <span className="material-symbols-outlined text-primary text-4xl">
-              {isConfirm ? "mark_email_unread" : "magic_button"}
-            </span>
-          </div>
-          <h2 className="font-headline text-3xl text-on-surface mb-3">
-            {isConfirm ? "Confirm your email" : "Check your inbox"}
-          </h2>
-          <p className="text-on-surface-variant text-sm leading-relaxed mb-2">
-            {isConfirm
-              ? "We sent a confirmation link to"
-              : "We sent a magic sign-in link to"}
-          </p>
-          <p className="font-bold text-on-surface text-sm mb-6">{email}</p>
-          <p className="text-on-surface-variant text-xs leading-relaxed mb-8">
-            {isConfirm
-              ? "Click the link in that email to activate your account and sign in."
-              : "Click the link to sign in instantly. No password needed."}
-          </p>
-          <div className="space-y-3">
-            <button
-              onClick={() => { setScreen("form"); setError(""); }}
-              className="w-full bg-primary text-on-primary py-3 rounded-2xl font-medium text-sm hover:opacity-90 transition-all"
-            >
-              Back to sign in
-            </button>
-            <p className="text-xs text-on-surface-variant">
-              Didn&apos;t get it? Check your spam folder.
-            </p>
-          </div>
         </div>
       </main>
     );
