@@ -92,28 +92,28 @@ export function GuestDashboard() {
         <p className="text-on-surface-variant text-sm mt-1">here&apos;s your guest ledger</p>
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-surface-container-lowest p-8 rounded-3xl">
-          <div className="flex justify-between items-start mb-4">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="bg-surface-container-lowest p-8 rounded-3xl overflow-hidden">
+          <div className="flex flex-wrap justify-between items-start gap-2 mb-4">
             <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-on-surface-variant">Outstanding</span>
-            <div className="flex items-center text-primary bg-primary-fixed px-2 py-1 rounded-lg text-[10px] font-bold">
+            <div className="flex items-center text-primary bg-primary-fixed px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap">
               {data.clients.filter((client) => client.balance > 0).length} invoices
             </div>
           </div>
-          <div className="font-headline text-4xl text-primary">{formatCurrency(data.outstanding, data.currency)}</div>
+          <div className="font-headline text-3xl md:text-4xl text-primary truncate">{formatCurrency(data.outstanding, data.currency)}</div>
         </div>
 
-        <div className="bg-primary-container p-8 rounded-3xl">
+        <div className="bg-primary-container p-8 rounded-3xl overflow-hidden">
           <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-on-primary-container">Collected this month</span>
-          <div className="font-headline text-4xl text-on-primary-container mt-4">
+          <div className="font-headline text-3xl md:text-4xl text-on-primary-container mt-4 truncate">
             {formatCurrency(data.collectedThisMonth, data.currency)}
           </div>
           <p className="text-[10px] text-on-primary-container/70 mt-3">{data.thisMonthPayments.length} payments</p>
         </div>
 
-        <div className="bg-surface-container-high p-8 rounded-3xl">
+        <div className="bg-surface-container-high p-8 rounded-3xl overflow-hidden">
           <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-error">Overdue</span>
-          <div className="font-headline text-4xl text-on-surface-variant mt-4">{formatCurrency(data.overdue, data.currency)}</div>
+          <div className="font-headline text-3xl md:text-4xl text-on-surface-variant mt-4 truncate">{formatCurrency(data.overdue, data.currency)}</div>
           <p className="text-[10px] text-on-surface-variant mt-3">
             {data.clients.filter((client) => client.status === "overdue").length} clients
           </p>
